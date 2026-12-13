@@ -1,0 +1,717 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalId(id) {
+      return id is string && (id.size() == 0 || (id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$')));
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || (val[0] is string && val[0].size() <= 300));
+    }
+
+    function isOwnerDoc(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function ownsClient(clientId) {
+      return isValidId(clientId)
+        && exists(/databases/$(database)/documents/clients/$(clientId))
+        && get(/databases/$(database)/documents/clients/$(clientId)).data.ownerId == request.auth.uid;
+    }
+
+    function ownsOptionalClient(clientId) {
+      return clientId == '' || ownsClient(clientId);
+    }
+
+    function ownsOptionalCampaign(campaignId) {
+      return campaignId == '' || (
+        isValidId(campaignId)
+        && exists(/databases/$(database)/documents/campaigns/$(campaignId))
+        && get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId == request.auth.uid
+      );
+    }
+
+    function ownsOptionalLead(leadId) {
+      return leadId == '' || (
+        isValidId(leadId)
+        && exists(/databases/$(database)/documents/leads/$(leadId))
+        && get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid
+      );
+    }
+
+    // --- Validation Blueprints ---
+
+    function isValidUserWorkspace(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'organizationName',
+          'defaultTone', 'defaultOutreachLength', 'qualificationThreshold',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'organizationName',
+          'defaultTone', 'defaultOutreachLength', 'qualificationThreshold',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isStr(data.displayName, 1, 100)
+        && isStr(data.organizationName, 0, 120)
+        && data.defaultTone in ['Consultative', 'Direct', 'Executive', 'Friendly']
+        && data.defaultOutreachLength in ['Short', 'Medium', 'Detailed']
+        && data.qualificationThreshold is int
+        && data.qualificationThreshold >= 0
+        && data.qualificationThreshold <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateProfile(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'roleTitle', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'roleTitle', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isStr(data.email, 3, 254)
+        && isStr(data.roleTitle, 0, 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClient(data) {
+      return data.keys().hasAll([
+          'ownerId', 'companyName', 'website', 'industry',
+          'productService', 'targetMarket', 'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'companyName', 'website', 'industry',
+          'productService', 'targetMarket', 'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isStr(data.companyName, 1, 160)
+        && isStr(data.website, 0, 300)
+        && isStr(data.industry, 1, 120)
+        && isStr(data.productService, 1, 2000)
+        && isStr(data.targetMarket, 1, 1000)
+        && data.dataOrigin in ['manual', 'sample']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOnboarding(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'companyName', 'companyWebsite', 'industry',
+          'productDescription', 'uniqueValueProposition', 'targetAudience',
+          'targetLocations', 'idealCustomerDescription', 'companySize',
+          'targetDecisionMakers', 'campaignObjectives', 'additionalRequirements',
+          'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'companyName', 'companyWebsite', 'industry',
+          'productDescription', 'uniqueValueProposition', 'targetAudience',
+          'targetLocations', 'idealCustomerDescription', 'companySize',
+          'targetDecisionMakers', 'campaignObjectives', 'additionalRequirements',
+          'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.clientId)
+        && isStr(data.companyName, 1, 160)
+        && isStr(data.companyWebsite, 0, 300)
+        && isStr(data.industry, 1, 120)
+        && isStr(data.productDescription, 1, 3000)
+        && isStr(data.uniqueValueProposition, 1, 2000)
+        && isStr(data.targetAudience, 1, 2000)
+        && isStr(data.targetLocations, 1, 1000)
+        && isStr(data.idealCustomerDescription, 1, 2000)
+        && isStr(data.companySize, 1, 120)
+        && isStr(data.targetDecisionMakers, 1, 1000)
+        && isStr(data.campaignObjectives, 1, 2000)
+        && isStr(data.additionalRequirements, 0, 2000)
+        && data.dataOrigin in ['manual', 'sample']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStrategy(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'onboardingId', 'title', 'businessAnalysis',
+          'idealCustomerProfile', 'targetIndustries', 'companySizeRecommendations',
+          'geographicTargeting', 'decisionMakerJobTitles', 'customerPainPoints',
+          'leadQualificationCriteria', 'recommendedLeadChannels', 'campaignMessagingAngles',
+          'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'onboardingId', 'title', 'businessAnalysis',
+          'idealCustomerProfile', 'targetIndustries', 'companySizeRecommendations',
+          'geographicTargeting', 'decisionMakerJobTitles', 'customerPainPoints',
+          'leadQualificationCriteria', 'recommendedLeadChannels', 'campaignMessagingAngles',
+          'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.clientId)
+        && isOptionalId(data.onboardingId)
+        && isStr(data.title, 1, 200)
+        && isStr(data.businessAnalysis, 1, 5000)
+        && isStr(data.idealCustomerProfile, 1, 4000)
+        && isStringList(data.targetIndustries, 20)
+        && isStr(data.companySizeRecommendations, 1, 1500)
+        && isStringList(data.geographicTargeting, 25)
+        && isStringList(data.decisionMakerJobTitles, 25)
+        && isStringList(data.customerPainPoints, 25)
+        && isStringList(data.leadQualificationCriteria, 25)
+        && isStringList(data.recommendedLeadChannels, 20)
+        && data.campaignMessagingAngles is list
+        && data.campaignMessagingAngles.size() <= 10
+        && (data.campaignMessagingAngles.size() == 0 || data.campaignMessagingAngles[0] is map)
+        && data.dataOrigin in ['ai', 'manual', 'sample']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'strategyId', 'name', 'targetAudience',
+          'objectives', 'channels', 'status', 'notes', 'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'strategyId', 'name', 'targetAudience',
+          'objectives', 'channels', 'status', 'notes', 'dataOrigin', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.clientId)
+        && isOptionalId(data.strategyId)
+        && isStr(data.name, 1, 200)
+        && isStr(data.targetAudience, 1, 2000)
+        && isStr(data.objectives, 1, 2000)
+        && isStringList(data.channels, 15)
+        && data.status in ['Draft', 'Active', 'Paused', 'Completed']
+        && isStr(data.notes, 0, 3000)
+        && data.dataOrigin in ['manual', 'sample']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'campaignId', 'companyName', 'website',
+          'contactName', 'jobTitle', 'businessEmail', 'linkedInUrl',
+          'industry', 'location', 'qualificationScore', 'status',
+          'dataOrigin', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'campaignId', 'companyName', 'website',
+          'contactName', 'jobTitle', 'businessEmail', 'linkedInUrl', 'telegramHandle',
+          'industry', 'location', 'qualificationScore', 'status',
+          'dataOrigin', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isOptionalId(data.clientId)
+        && isOptionalId(data.campaignId)
+        && isStr(data.companyName, 1, 160)
+        && isStr(data.website, 0, 300)
+        && isStr(data.contactName, 1, 140)
+        && isStr(data.jobTitle, 1, 140)
+        && isStr(data.businessEmail, 0, 254)
+        && isStr(data.linkedInUrl, 0, 300)
+        && (!('telegramHandle' in data) || isStr(data.telegramHandle, 0, 100))
+        && isStr(data.industry, 1, 120)
+        && isStr(data.location, 1, 160)
+        && data.qualificationScore is int
+        && data.qualificationScore >= 0
+        && data.qualificationScore <= 100
+        && data.status in ['New', 'Contacted', 'Qualified', 'Disqualified', 'Converted']
+        && data.dataOrigin in ['verified', 'manual', 'sample']
+        && isStr(data.notes, 0, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOutreachDraft(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'campaignId', 'leadId', 'recipientSummary',
+          'tone', 'subjectLines', 'selectedSubject', 'coldEmail',
+          'linkedInMessage', 'followUpEmail', 'approvalStatus', 'approvedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'campaignId', 'leadId', 'recipientSummary',
+          'tone', 'subjectLines', 'selectedSubject', 'coldEmail',
+          'linkedInMessage', 'followUpEmail', 'approvalStatus', 'approvedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isOptionalId(data.clientId)
+        && isOptionalId(data.campaignId)
+        && isOptionalId(data.leadId)
+        && isStr(data.recipientSummary, 1, 240)
+        && isStr(data.tone, 1, 60)
+        && isStringList(data.subjectLines, 10)
+        && isStr(data.selectedSubject, 1, 300)
+        && isStr(data.coldEmail, 1, 6000)
+        && isStr(data.linkedInMessage, 1, 1500)
+        && isStr(data.followUpEmail, 1, 6000)
+        && data.approvalStatus in ['pending_review', 'approved', 'rejected', 'sent_externally']
+        && isOptionalId(data.approvedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOutreachList(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'leadIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'leadIds', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isStr(data.name, 1, 120)
+        && isStringList(data.leadIds, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll(['ownerId', 'clientId', 'entityType', 'action', 'description', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'clientId', 'entityType', 'action', 'description', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isOptionalId(data.clientId)
+        && data.entityType in ['client', 'onboarding', 'strategy', 'campaign', 'lead', 'outreach', 'system']
+        && isStr(data.action, 1, 120)
+        && isStr(data.description, 1, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProspectSearch(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'industry', 'locations', 'companySize',
+          'keywords', 'decisionMakerTitles', 'resultsCount', 'results',
+          'sources', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'industry', 'locations', 'companySize',
+          'keywords', 'decisionMakerTitles', 'resultsCount', 'results',
+          'sources', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isOptionalId(data.clientId)
+        && isStr(data.industry, 1, 160)
+        && isStr(data.locations, 1, 300)
+        && isStr(data.companySize, 1, 120)
+        && isStr(data.keywords, 1, 1000)
+        && isStr(data.decisionMakerTitles, 0, 500)
+        && data.resultsCount is int
+        && data.resultsCount >= 0
+        && data.resultsCount <= 50
+        && data.results is list
+        && data.results.size() <= 25
+        && (data.results.size() == 0 || data.results[0] is map)
+        && data.sources is list
+        && data.sources.size() <= 30
+        && (data.sources.size() == 0 || data.sources[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBotConfig(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientId', 'campaignId', 'name', 'industry', 'locations',
+          'companySize', 'decisionMakerTitles', 'idealCustomerCriteria', 'prospectCount',
+          'scheduleEnabled', 'scheduleFrequency', 'scheduleTime', 'outreachChannel',
+          'outreachStartMode', 'outreachScheduledFor', 'botStatus', 'nextRunAt',
+          'lastRunAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clientId', 'campaignId', 'name', 'industry', 'locations',
+          'companySize', 'decisionMakerTitles', 'idealCustomerCriteria', 'prospectCount',
+          'scheduleEnabled', 'scheduleFrequency', 'scheduleTime', 'outreachChannel',
+          'outreachStartMode', 'outreachScheduledFor', 'botStatus', 'nextRunAt',
+          'lastRunAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isOptionalId(data.clientId)
+        && isOptionalId(data.campaignId)
+        && isStr(data.name, 1, 160)
+        && isStr(data.industry, 1, 160)
+        && isStr(data.locations, 1, 300)
+        && isStr(data.companySize, 1, 120)
+        && isStr(data.decisionMakerTitles, 1, 500)
+        && isStr(data.idealCustomerCriteria, 1, 1000)
+        && data.prospectCount is int
+        && data.prospectCount >= 1
+        && data.prospectCount <= 25
+        && data.scheduleEnabled is bool
+        && data.scheduleFrequency in ['none', 'daily', 'every_3_days', 'weekly', 'biweekly']
+        && isStr(data.scheduleTime, 0, 10)
+        && data.outreachChannel in ['email', 'linkedin', 'telegram', 'multi']
+        && data.outreachStartMode in ['immediate', 'scheduled']
+        && isStr(data.outreachScheduledFor, 0, 40)
+        && data.botStatus in ['active', 'paused', 'completed']
+        && isStr(data.nextRunAt, 0, 40)
+        && isStr(data.lastRunAt, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwnerDoc(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwnerDoc(userId)
+        && isValidUserWorkspace(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidUserWorkspace(incoming())
+        && isValidId(userId)
+        && isOwnerDoc(userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'organizationName', 'defaultTone',
+          'defaultOutreachLength', 'qualificationThreshold', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwnerDoc(userId);
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isOwnerDoc(userId);
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && isOwnerDoc(userId)
+          && isValidUserPrivateProfile(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isValidUserPrivateProfile(incoming())
+          && isValidId(userId)
+          && isValidId(docId)
+          && isOwnerDoc(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'roleTitle', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(docId) && isOwnerDoc(userId);
+      }
+    }
+
+    match /clients/{clientId} {
+      allow get: if isSignedIn() && isValidId(clientId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(clientId)
+        && isValidClient(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidClient(incoming())
+        && isValidId(clientId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'website', 'industry', 'productService', 'targetMarket', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(clientId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /onboardingSubmissions/{submissionId} {
+      allow get: if isSignedIn() && isValidId(submissionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidOnboarding(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsClient(incoming().clientId);
+      allow update: if isVerifiedUser()
+        && isValidOnboarding(incoming())
+        && isValidId(submissionId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'companyWebsite', 'industry', 'productDescription',
+          'uniqueValueProposition', 'targetAudience', 'targetLocations',
+          'idealCustomerDescription', 'companySize', 'targetDecisionMakers',
+          'campaignObjectives', 'additionalRequirements', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(submissionId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /strategies/{strategyId} {
+      allow get: if isSignedIn() && isValidId(strategyId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(strategyId)
+        && isValidStrategy(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsClient(incoming().clientId);
+      allow update: if isVerifiedUser()
+        && isValidStrategy(incoming())
+        && isValidId(strategyId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'businessAnalysis', 'idealCustomerProfile', 'targetIndustries',
+          'companySizeRecommendations', 'geographicTargeting', 'decisionMakerJobTitles',
+          'customerPainPoints', 'leadQualificationCriteria', 'recommendedLeadChannels',
+          'campaignMessagingAngles', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(strategyId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /campaigns/{campaignId} {
+      allow get: if isSignedIn() && isValidId(campaignId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(campaignId)
+        && isValidCampaign(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsClient(incoming().clientId);
+      allow update: if isVerifiedUser()
+        && isValidCampaign(incoming())
+        && isValidId(campaignId)
+        && existing().ownerId == request.auth.uid
+        && existing().status != 'Completed'
+        && incoming().ownerId == existing().ownerId
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'strategyId', 'name', 'targetAudience', 'objectives', 'channels', 'notes', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(campaignId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /leads/{leadId} {
+      allow get: if isSignedIn() && isValidId(leadId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsOptionalClient(incoming().clientId)
+        && ownsOptionalCampaign(incoming().campaignId);
+      allow update: if isVerifiedUser()
+        && isValidLead(incoming())
+        && isValidId(leadId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().clientId == existing().clientId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'campaignId', 'companyName', 'website', 'contactName', 'jobTitle',
+              'businessEmail', 'linkedInUrl', 'telegramHandle', 'industry', 'location',
+              'qualificationScore', 'status', 'dataOrigin', 'notes', 'updatedAt'
+            ])
+            && (
+              incoming().campaignId == existing().campaignId
+              || ownsOptionalCampaign(incoming().campaignId)
+            )
+          )
+          || (
+            incoming().clientId == existing().clientId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            incoming().clientId == existing().clientId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['qualificationScore', 'updatedAt'])
+          )
+          || (
+            existing().clientId == ''
+            && ownsClient(incoming().clientId)
+            && incoming().status == 'Converted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['clientId', 'status', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(leadId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /outreachDrafts/{draftId} {
+      allow get: if isSignedIn() && isValidId(draftId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(draftId)
+        && isValidOutreachDraft(incoming())
+        && incoming().approvalStatus == 'pending_review'
+        && incoming().approvedBy == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsOptionalClient(incoming().clientId)
+        && ownsOptionalCampaign(incoming().campaignId)
+        && ownsOptionalLead(incoming().leadId);
+      allow update: if isVerifiedUser()
+        && isValidOutreachDraft(incoming())
+        && isValidId(draftId)
+        && existing().ownerId == request.auth.uid
+        && existing().approvalStatus != 'sent_externally'
+        && incoming().ownerId == existing().ownerId
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit draft content (resets to pending_review or keeps rejected)
+          (
+            incoming().approvalStatus in ['pending_review', 'rejected']
+            && incoming().approvedBy == ''
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'selectedSubject', 'coldEmail', 'linkedInMessage', 'followUpEmail',
+              'approvalStatus', 'approvedBy', 'updatedAt'
+            ])
+          )
+          // Action: Human approval or rejection
+          || (
+            incoming().approvalStatus in ['approved', 'rejected', 'pending_review']
+            && (incoming().approvalStatus != 'approved' || incoming().approvedBy == request.auth.uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'approvedBy', 'updatedAt'])
+          )
+          // Action: Mark as sent externally (STRICTLY requires prior human approval)
+          || (
+            existing().approvalStatus == 'approved'
+            && incoming().approvalStatus == 'sent_externally'
+            && incoming().approvedBy == existing().approvedBy
+            && incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(draftId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /outreachLists/{listId} {
+      allow get: if isSignedIn() && isValidId(listId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(listId)
+        && isValidOutreachList(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidOutreachList(incoming())
+        && isValidId(listId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'leadIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['leadIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(listId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /activities/{activityId} {
+      allow get: if isSignedIn() && isValidId(activityId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(activityId)
+        && isValidActivity(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(activityId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /prospectSearches/{searchId} {
+      allow get: if isSignedIn() && isValidId(searchId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(searchId)
+        && isValidProspectSearch(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsOptionalClient(incoming().clientId);
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(searchId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /botConfigs/{botId} {
+      allow get: if isSignedIn() && isValidId(botId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(botId)
+        && isValidBotConfig(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsOptionalClient(incoming().clientId)
+        && ownsOptionalCampaign(incoming().campaignId);
+      allow update: if isVerifiedUser()
+        && isValidBotConfig(incoming())
+        && isValidId(botId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().clientId == existing().clientId
+          || ownsOptionalClient(incoming().clientId)
+        )
+        && (
+          incoming().campaignId == existing().campaignId
+          || ownsOptionalCampaign(incoming().campaignId)
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientId', 'campaignId', 'name', 'industry', 'locations', 'companySize',
+          'decisionMakerTitles', 'idealCustomerCriteria', 'prospectCount',
+          'scheduleEnabled', 'scheduleFrequency', 'scheduleTime',
+          'outreachChannel', 'outreachStartMode', 'outreachScheduledFor',
+          'botStatus', 'nextRunAt', 'lastRunAt', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(botId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

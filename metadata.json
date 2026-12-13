@@ -1,0 +1,8 @@
+{
+  "name": "LeadGen AI",
+  "description": "AI-powered B2B lead generation, campaign strategy, and human-approved outreach platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

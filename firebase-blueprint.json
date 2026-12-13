@@ -1,0 +1,400 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "User workspace preferences and AI configuration settings (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "organizationName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "defaultTone": { "type": "string", "enum": ["Consultative", "Direct", "Executive", "Friendly"] },
+        "defaultOutreachLength": { "type": "string", "enum": ["Short", "Medium", "Detailed"] },
+        "qualificationThreshold": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "organizationName", "defaultTone", "defaultOutreachLength", "qualificationThreshold", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated private user PII document.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "roleTitle": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "roleTitle", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "B2B client account managed inside the user workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "website": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "productService": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "targetMarket": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "dataOrigin": { "type": "string", "enum": ["manual", "sample"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "companyName", "website", "industry", "productService", "targetMarket", "dataOrigin", "createdAt", "updatedAt"]
+    },
+    "OnboardingSubmission": {
+      "title": "OnboardingSubmission",
+      "description": "Detailed client onboarding questionnaire persisted to Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "companyWebsite": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "productDescription": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "uniqueValueProposition": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "targetAudience": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "targetLocations": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "idealCustomerDescription": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "companySize": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetDecisionMakers": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "campaignObjectives": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "additionalRequirements": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "dataOrigin": { "type": "string", "enum": ["manual", "sample"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientId",
+        "companyName",
+        "companyWebsite",
+        "industry",
+        "productDescription",
+        "uniqueValueProposition",
+        "targetAudience",
+        "targetLocations",
+        "idealCustomerDescription",
+        "companySize",
+        "targetDecisionMakers",
+        "campaignObjectives",
+        "additionalRequirements",
+        "dataOrigin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CampaignStrategy": {
+      "title": "CampaignStrategy",
+      "description": "Structured AI-generated or edited B2B campaign strategy report.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "onboardingId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "businessAnalysis": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "idealCustomerProfile": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "targetIndustries": { "type": "array" },
+        "companySizeRecommendations": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "geographicTargeting": { "type": "array" },
+        "decisionMakerJobTitles": { "type": "array" },
+        "customerPainPoints": { "type": "array" },
+        "leadQualificationCriteria": { "type": "array" },
+        "recommendedLeadChannels": { "type": "array" },
+        "campaignMessagingAngles": { "type": "array" },
+        "dataOrigin": { "type": "string", "enum": ["ai", "manual", "sample"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientId",
+        "onboardingId",
+        "title",
+        "businessAnalysis",
+        "idealCustomerProfile",
+        "targetIndustries",
+        "companySizeRecommendations",
+        "geographicTargeting",
+        "decisionMakerJobTitles",
+        "customerPainPoints",
+        "leadQualificationCriteria",
+        "recommendedLeadChannels",
+        "campaignMessagingAngles",
+        "dataOrigin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Lead generation campaign tied to a client and optional strategy.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "strategyId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "targetAudience": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "objectives": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "channels": { "type": "array" },
+        "status": { "type": "string", "enum": ["Draft", "Active", "Paused", "Completed"] },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 3000 },
+        "dataOrigin": { "type": "string", "enum": ["manual", "sample"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "clientId", "strategyId", "name", "targetAudience", "objectives", "channels", "status", "notes", "dataOrigin", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "B2B prospect record linked to a client and optional campaign.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "campaignId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "website": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "businessEmail": { "type": "string", "minLength": 0, "maxLength": 254 },
+        "linkedInUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "telegramHandle": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "qualificationScore": { "type": "integer" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Disqualified", "Converted"] },
+        "dataOrigin": { "type": "string", "enum": ["verified", "manual", "sample"] },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientId",
+        "campaignId",
+        "companyName",
+        "website",
+        "contactName",
+        "jobTitle",
+        "businessEmail",
+        "linkedInUrl",
+        "industry",
+        "location",
+        "qualificationScore",
+        "status",
+        "dataOrigin",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OutreachDraft": {
+      "title": "OutreachDraft",
+      "description": "AI-generated outreach package requiring explicit human approval before sending.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "campaignId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "leadId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "recipientSummary": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "tone": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subjectLines": { "type": "array" },
+        "selectedSubject": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "coldEmail": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "linkedInMessage": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "followUpEmail": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "approvalStatus": { "type": "string", "enum": ["pending_review", "approved", "rejected", "sent_externally"] },
+        "approvedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientId",
+        "campaignId",
+        "leadId",
+        "recipientSummary",
+        "tone",
+        "subjectLines",
+        "selectedSubject",
+        "coldEmail",
+        "linkedInMessage",
+        "followUpEmail",
+        "approvalStatus",
+        "approvedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OutreachList": {
+      "title": "OutreachList",
+      "description": "Named outreach list storing selected lead IDs for multi-contact campaigns.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "leadIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "leadIds", "createdAt", "updatedAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Audit log of real workspace actions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "entityType": { "type": "string", "enum": ["client", "onboarding", "strategy", "campaign", "lead", "outreach", "system"] },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "clientId", "entityType", "action", "description", "createdAt"]
+    },
+    "ProspectSearch": {
+      "title": "ProspectSearch",
+      "description": "Saved web-grounded potential client discovery query and results.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "locations": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "companySize": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "keywords": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "decisionMakerTitles": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "resultsCount": { "type": "integer" },
+        "results": { "type": "array" },
+        "sources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientId",
+        "industry",
+        "locations",
+        "companySize",
+        "keywords",
+        "decisionMakerTitles",
+        "resultsCount",
+        "results",
+        "sources",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BotConfig": {
+      "title": "BotConfig",
+      "description": "Step-by-step LeadGen Bot ICP configuration, target search schedule, and outreach schedule.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "campaignId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "locations": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "companySize": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "decisionMakerTitles": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "idealCustomerCriteria": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "prospectCount": { "type": "integer" },
+        "scheduleEnabled": { "type": "boolean" },
+        "scheduleFrequency": { "type": "string", "enum": ["none", "daily", "every_3_days", "weekly", "biweekly"] },
+        "scheduleTime": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "outreachChannel": { "type": "string", "enum": ["email", "linkedin", "telegram", "multi"] },
+        "outreachStartMode": { "type": "string", "enum": ["immediate", "scheduled"] },
+        "outreachScheduledFor": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "botStatus": { "type": "string", "enum": ["active", "paused", "completed"] },
+        "nextRunAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "lastRunAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientId",
+        "campaignId",
+        "name",
+        "industry",
+        "locations",
+        "companySize",
+        "decisionMakerTitles",
+        "idealCustomerCriteria",
+        "prospectCount",
+        "scheduleEnabled",
+        "scheduleFrequency",
+        "scheduleTime",
+        "outreachChannel",
+        "outreachStartMode",
+        "outreachScheduledFor",
+        "botStatus",
+        "nextRunAt",
+        "lastRunAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Per-user workspace and AI configuration settings."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Isolated private PII profile document for a user."
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Client companies managed by the authenticated user."
+    },
+    "/onboardingSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/OnboardingSubmission" },
+      "description": "Client onboarding intake records linked to a client."
+    },
+    "/strategies/{strategyId}": {
+      "schema": { "$ref": "#/entities/CampaignStrategy" },
+      "description": "Saved AI Campaign Strategist reports linked to a client."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Outreach and lead generation campaigns linked to a client."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Prospect leads linked to a client and optional campaign."
+    },
+    "/outreachDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/OutreachDraft" },
+      "description": "AI outreach drafts with mandatory human approval state."
+    },
+    "/outreachLists/{listId}": {
+      "schema": { "$ref": "#/entities/OutreachList" },
+      "description": "Named outreach contact lists owned by the authenticated user."
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Workspace activity history records."
+    },
+    "/prospectSearches/{searchId}": {
+      "schema": { "$ref": "#/entities/ProspectSearch" },
+      "description": "Saved web-grounded potential client discovery searches."
+    },
+    "/botConfigs/{botId}": {
+      "schema": { "$ref": "#/entities/BotConfig" },
+      "description": "Saved LeadGen Bot ICP setups and recurring search/outreach schedules."
+    }
+  }
+}
