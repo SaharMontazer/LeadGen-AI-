@@ -223,6 +223,19 @@ export interface Activity {
   createdAt?: Timestamp;
 }
 
+export type EmailMxStatus = 'valid' | 'no_mx' | 'unknown' | 'not_checked';
+export type FieldSource =
+  | 'live_site'
+  | 'website'
+  | 'github'
+  | 'wikidata'
+  | 'wikipedia'
+  | 'hackernews'
+  | 'npm'
+  | 'search_grounding'
+  | 'manual'
+  | 'none';
+
 export interface DiscoveredProspect {
   companyName: string;
   website: string;
@@ -233,15 +246,22 @@ export interface DiscoveredProspect {
   fitReason: string;
   suggestedTitle: string;
   contactName?: string;
+  contactNameVerified?: boolean;
   businessEmail?: string;
+  emailSource?: FieldSource;
+  emailReliability?: 'personal' | 'business_desk' | 'not_listed';
+  emailMxStatus?: EmailMxStatus;
   linkedInUrl?: string;
+  linkedInSource?: FieldSource;
   instagramUrl?: string;
   tiktokUrl?: string;
+  socialVerified?: boolean;
   contactPageUrl?: string;
   platform?: string;
   shopifyStoreUrl?: string;
   signals?: string[];
   fitScore: number;
+  audited?: boolean;
 }
 
 export interface GroundingSource {

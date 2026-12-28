@@ -461,6 +461,9 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
   const [senderOffering, setSenderOffering] = useState(
     'B2B services, partnerships, and strategic growth solutions'
   );
+  const [masterTemplate, setMasterTemplate] = useState<string>(
+    'Hi {contactName},\n\nI noticed your work at {companyName} in {industry}. We help companies like yours scale through {offering}.\n\nWould you be open to a quick 10-minute chat next week?'
+  );
   const [generatingOutreach, setGeneratingOutreach] = useState(false);
   const [generatedDraftsByLead, setGeneratedDraftsByLead] = useState<
     Record<
@@ -572,7 +575,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
     const effectiveExclude = (discoveryOverrides?.excludeCriteria ?? excludeCriteria).trim();
 
     if (!effectiveCriteria || !effectiveLocations) {
-      onNotify('error', 'Enter Ideal Target and Target Countries.');
+      onNotify('error', 'Describe who you want to reach and pick at least one location.');
       return;
     }
 
@@ -595,6 +598,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
       const excludedDomains: string[] = [];
       let totalCandidatesChecked = 0;
       let totalLiveVerified = 0;
+      let totalAccurateMatches = 0;
+      let totalAuditedCount = 0;
+      let anySearchGroundingUsed = false;
+      let anySearchGroundingDegraded = false;
+      let anyUngroundedFallback = false;
+      let anyModelFallback = false;
+      let worstAuditStatus: 'completed' | 'skipped_timeout' | 'failed' = 'completed';
       let stalledBatches = 0;
       let lastBatchError: unknown = null;
 
@@ -616,8 +626,19 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
           });
 
           if (response.verificationSummary) {
-            totalCandidatesChecked += response.verificationSummary.candidatesChecked;
-            totalLiveVerified += response.verificationSummary.liveVerifiedCount;
+            const vs = response.verificationSummary;
+            totalCandidatesChecked += vs.candidatesChecked;
+            totalLiveVerified += vs.liveVerifiedCount;
+            totalAccurateMatches += vs.accurateMatchCount;
+            totalAuditedCount += vs.auditedCount ?? 0;
+            if (vs.searchGroundingUsed) anySearchGroundingUsed = true;
+            if (vs.searchGroundingDegraded) anySearchGroundingDegraded = true;
+            if (vs.usedUngroundedFallback) anyUngroundedFallback = true;
+            if (vs.modelFallback) anyModelFallback = true;
+            if (vs.auditStatus === 'failed') worstAuditStatus = 'failed';
+            else if (vs.auditStatus === 'skipped_timeout' && worstAuditStatus === 'completed') {
+              worstAuditStatus = 'skipped_timeout';
+            }
           }
 
           let addedThisBatch = 0;
@@ -667,8 +688,14 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
       const rows = buildTargetRowsFromProspects(collected.slice(0, requestedCount));
       setVerificationSummary({
         candidatesChecked: totalCandidatesChecked || rows.length,
-        liveVerifiedCount: totalLiveVerified || rows.length,
-        accurateMatchCount: rows.length,
+        liveVerifiedCount: totalLiveVerified || rows.filter((r) => r.prospect.websiteVerified).length,
+        accurateMatchCount: totalAccurateMatches,
+        auditedCount: totalAuditedCount,
+        auditStatus: worstAuditStatus,
+        searchGroundingUsed: anySearchGroundingUsed,
+        searchGroundingDegraded: anySearchGroundingDegraded,
+        usedUngroundedFallback: anyUngroundedFallback,
+        modelFallback: anyModelFallback,
       });
       setTargetRows(rows);
       setSavedLeadsForStep4([]);
@@ -679,10 +706,10 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
       if (rows.length < requestedCount) {
         onNotify(
           'success',
-          `Found ${rows.length} of ${requestedCount} live-verified accurate target(s).`
+          `Found ${rows.length} of ${requestedCount} matching targets.`
         );
       } else {
-        onNotify('success', `Found ${rows.length} live-verified accurate target(s).`);
+        onNotify('success', `Found ${rows.length} matching target${rows.length === 1 ? '' : 's'}.`);
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to run target search right now.';
@@ -697,8 +724,9 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
   const handleFindBestFitIcps = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const web = businessWebsite.trim();
-    if (!web) {
-      onNotify('error', 'Please enter your website URL.');
+    const desc = businessDescription.trim();
+    if (!web && !desc) {
+      onNotify('error', 'Enter your website or briefly describe what you offer.');
       return;
     }
 
@@ -706,13 +734,16 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
     setIcpError('');
     try {
       const result = await recommendIcpFromBusiness({
-        businessDescription: businessDescription.trim(),
+        businessDescription: desc,
         businessWebsite: web,
       });
       setIcpResult(result);
-      onNotify('success', `Found ${result.recommendedIcps.length} best-fit ICP segments for your website.`);
+      onNotify(
+        'success',
+        `Found ${result.recommendedIcps.length} best-fit ICP segment${result.recommendedIcps.length === 1 ? '' : 's'}.`
+      );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to analyze website right now.';
+      const msg = err instanceof Error ? err.message : 'Unable to analyze your business right now.';
       setIcpError(msg);
       onNotify('error', msg);
     } finally {
@@ -759,7 +790,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
   const handleLoadIcpIntoEditor = (icp: IcpRecommendation) => {
     applyIcpToState(icp);
     setSetupMode('target');
-    onNotify('success', `Loaded "${icp.icpName}" into Target Builder.`);
+    onNotify('success', `Loaded "${icp.icpName}" — adjust any details and run your search.`);
   };
 
   const handleRunIcpDiscovery = async (icp: IcpRecommendation, idx: number) => {
@@ -783,7 +814,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
       prospect: {
         companyName: customCompanyName.trim().slice(0, LIMITS.COMPANY_NAME),
         website: cleanUrl,
-        websiteVerified: Boolean(cleanUrl),
+        websiteVerified: false,
         industry: industry.trim() || 'Target',
         location: locations.trim() || 'Global',
         description: 'Manually added target.',
@@ -828,6 +859,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
           : res.companyLinkedInUrl || row.linkedInUrl;
       return {
         ...row,
+        prospect: {
+          ...row.prospect,
+          contactNameVerified: res.contactNameVerified ?? row.prospect.contactNameVerified,
+          emailSource: res.emailSource ?? row.prospect.emailSource,
+          emailReliability: res.emailReliability ?? row.prospect.emailReliability,
+          emailMxStatus: res.emailMxStatus ?? row.prospect.emailMxStatus,
+        },
         lookupStatus: 'done',
         lookupResult: res,
         contactName:
@@ -986,7 +1024,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
           .filter(Boolean)
           .join('\n');
 
-        const hasVerified = Boolean(cleanEmail || cleanLi || cleanIg || cleanTt || safeRawWeb);
+        const hasVerifiedEmail =
+          Boolean(cleanEmail) &&
+          (lookup?.emailMxStatus ?? row.prospect.emailMxStatus) !== 'no_mx' &&
+          (lookup?.emailSource ?? row.prospect.emailSource ?? 'none') !== 'none';
+        const hasVerified = Boolean(
+          hasVerifiedEmail || isPersonalLinkedInUrl(cleanLi) || row.prospect.websiteVerified
+        );
         const leadPayload = {
           clientId: validClientId,
           campaignId: effectiveCampaignId,
@@ -1086,7 +1130,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
         recipientLocation: lead.location,
         tone: outreachTone,
         outreachLength,
-        customInstructions: `Channel preference: Email and LinkedIn. Tailor specifically to ${lead.companyName}.`,
+        customInstructions: `Master template structure & messaging guide to follow and adapt:\n${masterTemplate}\n\nTailor specifically to recipient: ${lead.contactName} (${lead.jobTitle}) at ${lead.companyName} (${lead.industry}, ${lead.location}).`,
       });
 
       const recipientSummary = `${lead.contactName} · ${lead.companyName}`;
@@ -1168,7 +1212,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             recipientLocation: lead.location,
             tone: outreachTone,
             outreachLength,
-            customInstructions: `Channel preference: Email and LinkedIn. Tailor specifically to ${lead.companyName}.`,
+            customInstructions: `Master template structure & messaging guide to follow and adapt:\n${masterTemplate}\n\nTailor specifically to recipient: ${lead.contactName} (${lead.jobTitle}) at ${lead.companyName} (${lead.industry}, ${lead.location}).`,
           });
 
           const recipientSummary = `${lead.contactName} · ${lead.companyName}`;
@@ -1373,116 +1417,146 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-slate-950 tracking-tight font-display">
-                  Find Verified Targets
+                  Who do you want to reach?
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Search for exact companies directly, or describe your business to get best-fit ICP segments.
+                  Let us suggest your best audience from your business, or search directly if you already know.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={resetWizard}
-                className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0"
               >
-                Reset Form
+                Start Over
               </button>
             </div>
 
             <div className="p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
               {/* Segmented Discovery Mode Switch */}
-              <div
-                className="grid sm:grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl"
-                role="tablist"
-                aria-label="Target discovery mode"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={setupMode === 'icp-finder'}
-                  onClick={() => setSetupMode('icp-finder')}
-                  className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    setupMode === 'icp-finder'
-                      ? 'bg-white text-slate-950 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+              <div className="space-y-2.5">
+                <div
+                  className="grid sm:grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl"
+                  role="tablist"
+                  aria-label="Target discovery mode"
                 >
-                  <Compass
-                    className={`w-4 h-4 shrink-0 ${
-                      setupMode === 'icp-finder' ? 'text-violet-700' : 'text-slate-400'
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={setupMode === 'icp-finder'}
+                    onClick={() => setSetupMode('icp-finder')}
+                    className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
+                      setupMode === 'icp-finder'
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
-                  />
-                  <span>Find Best-Fit ICP from My Business</span>
-                </button>
+                  >
+                    <Compass
+                      className={`w-4 h-4 shrink-0 ${
+                        setupMode === 'icp-finder' ? 'text-violet-700' : 'text-slate-400'
+                      }`}
+                    />
+                    <span>Find best fit ICP for my business</span>
+                  </button>
 
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={setupMode === 'target'}
-                  onClick={() => setSetupMode('target')}
-                  className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    setupMode === 'target'
-                      ? 'bg-white text-slate-950 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Search
-                    className={`w-4 h-4 shrink-0 ${
-                      setupMode === 'target' ? 'text-violet-700' : 'text-slate-400'
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={setupMode === 'target'}
+                    onClick={() => setSetupMode('target')}
+                    className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
+                      setupMode === 'target'
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
-                  />
-                  <span>I Know My Target</span>
-                </button>
+                  >
+                    <Search
+                      className={`w-4 h-4 shrink-0 ${
+                        setupMode === 'target' ? 'text-violet-700' : 'text-slate-400'
+                      }`}
+                    />
+                    <span>Find my targets</span>
+                  </button>
+                </div>
+
+                <p className="text-xs text-slate-500 text-center">
+                  {setupMode === 'icp-finder'
+                    ? "Share your website or describe what you offer, and we'll suggest your best-fit ICP segments."
+                    : 'Tell us who you want to reach and we will build a checked list ready for outreach.'}
+                </p>
               </div>
 
               {setupMode === 'icp-finder' && (
                 <div className="space-y-6">
-                  <form onSubmit={handleFindBestFitIcps} className="space-y-5">
+                  <form onSubmit={handleFindBestFitIcps} className="space-y-4">
                     <div>
-                      <label
-                        htmlFor="business-website-input"
-                        className="block text-sm font-medium text-slate-900 mb-1.5"
-                      >
-                        Enter your Website URL or Describe your business to find the best fit targets *
-                      </label>
-                      <div className="space-y-3">
-                        <input
-                          id="business-website-input"
-                          type="text"
-                          maxLength={300}
-                          value={businessWebsite}
-                          onChange={(e) => setBusinessWebsite(e.target.value)}
-                          placeholder="https://yourcompany.com"
-                          className="w-full px-4 py-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
-                        />
-                        <textarea
-                          id="business-icp-description"
-                          rows={3}
-                          maxLength={3000}
-                          value={businessDescription}
-                          onChange={(e) => setBusinessDescription(e.target.value)}
-                          placeholder="Or describe what your business does &amp; what you sell (e.g. We run a retention email agency helping DTC ecommerce brands increase repeat customer revenue...)"
-                          className="w-full px-4 py-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed resize-y"
-                        />
-                      </div>
-                      <div className="mt-3 flex items-center justify-end gap-3">
-                        <button
-                          type="submit"
-                          disabled={(!businessWebsite.trim() && businessDescription.trim().length < 5) || findingIcps || runningStep1}
-                          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-xl disabled:opacity-40 whitespace-nowrap shrink-0"
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label
+                          htmlFor="business-website-input"
+                          className="block text-sm font-medium text-slate-900"
                         >
-                          {findingIcps ? (
-                            <>
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                              <span>Analyzing...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Compass className="w-4 h-4" />
-                              <span>Find ICPs</span>
-                            </>
-                          )}
-                        </button>
+                          Your website
+                        </label>
+                        <span className="text-xs text-slate-400">Fastest option</span>
                       </div>
+                      <input
+                        id="business-website-input"
+                        type="text"
+                        maxLength={300}
+                        value={businessWebsite}
+                        onChange={(e) => setBusinessWebsite(e.target.value)}
+                        placeholder="https://yourcompany.com"
+                        className="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                      />
+                    </div>
+
+                    <div className="relative flex py-1 items-center">
+                      <div className="flex-grow border-t border-slate-200" />
+                      <span className="flex-shrink mx-3 text-xs font-medium text-slate-400">
+                        or
+                      </span>
+                      <div className="flex-grow border-t border-slate-200" />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label
+                          htmlFor="business-icp-description"
+                          className="block text-sm font-medium text-slate-900"
+                        >
+                          What does your business do?
+                        </label>
+                        <span className="text-xs text-slate-400">No website needed</span>
+                      </div>
+                      <textarea
+                        id="business-icp-description"
+                        rows={3}
+                        maxLength={3000}
+                        value={businessDescription}
+                        onChange={(e) => setBusinessDescription(e.target.value)}
+                        placeholder="e.g. We help Shopify skincare and fashion brands increase repeat orders with email & SMS automation."
+                        className="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed resize-y"
+                      />
+                    </div>
+
+                    <div className="pt-2 flex items-center justify-end gap-3">
+                      <button
+                        type="submit"
+                        disabled={(!businessWebsite.trim() && !businessDescription.trim()) || findingIcps || runningStep1}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-xl disabled:opacity-40 whitespace-nowrap shrink-0"
+                      >
+                        {findingIcps ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Analyzing...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Compass className="w-4 h-4" />
+                            <span>Find ICPs</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </form>
 
@@ -1505,6 +1579,24 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
                   {icpResult && icpResult.recommendedIcps.length > 0 && (
                     <div className="space-y-3.5 pt-2">
+                      {(icpResult.siteCrawlStatus === 'failed' || icpResult.modelFallback) && (
+                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-900">
+                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <div className="space-y-0.5">
+                            {icpResult.siteCrawlStatus === 'failed' && (
+                              <p>
+                                {icpResult.siteCrawlNote ||
+                                  'Could not read your live website directly, so these recommendations were estimated from your inputs.'}
+                              </p>
+                            )}
+                            {icpResult.modelFallback && (
+                              <p className="text-amber-800">
+                                Generated with the backup model due to temporary high demand.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                       {icpResult.recommendedIcps.map((icp, idx) => {
                         const isLaunchingThis = runningStep1 && runningIcpIdx === idx;
                         const rankLabel =
@@ -1558,7 +1650,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg disabled:opacity-50 whitespace-nowrap"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
-                                  <span>Edit Criteria</span>
+                                  <span>Customize</span>
                                 </button>
                                 <button
                                   type="button"
@@ -1569,12 +1661,12 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   {isLaunchingThis ? (
                                     <>
                                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                      <span>Finding Targets...</span>
+                                      <span>Finding leads...</span>
                                     </>
                                   ) : (
                                     <>
                                       <Play className="w-3.5 h-3.5" />
-                                      <span>Find Targets</span>
+                                      <span>Find these leads</span>
                                     </>
                                   )}
                                 </button>
@@ -1585,7 +1677,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             <div className="pt-3 border-t border-slate-100 grid sm:grid-cols-2 gap-4 text-xs">
                               <div className="space-y-0.5">
                                 <div className="font-semibold text-[11px] text-slate-500">
-                                  Best Role to Pitch
+                                  Who to contact
                                 </div>
                                 <div className="font-semibold text-violet-900">
                                   {icp.bestRoleToPitch || icp.decisionMakerTitles}
@@ -1603,7 +1695,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
                               <div className="space-y-0.5">
                                 <div className="font-semibold text-[11px] text-slate-500">
-                                  Markets &amp; Signals
+                                  Where to look &amp; buying signs
                                 </div>
                                 <div className="text-slate-800 font-medium">
                                   {icp.recommendedLocations} · {icp.recommendedChannels.join(', ')}
@@ -1616,7 +1708,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Best Conversion Angle to Convert */}
+                            {/* Suggested outreach angle */}
                             {icp.outreachAngle && (
                               <div className="pt-3 border-t border-slate-100 bg-violet-50/55 -mx-5 -mb-5 p-4 rounded-b-xl flex items-start gap-2.5">
                                 <div className="p-1 rounded bg-violet-100 text-violet-700 shrink-0 mt-0.5">
@@ -1625,8 +1717,8 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   </svg>
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="text-[11px] font-semibold tracking-wide uppercase text-violet-900">
-                                    Best Angle to Convert Lead
+                                  <div className="text-xs font-semibold text-violet-900">
+                                    How to reach out
                                   </div>
                                   <p className="text-xs text-violet-950 font-medium mt-0.5 leading-relaxed">
                                     {icp.outreachAngle}
@@ -1666,10 +1758,10 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         htmlFor="agent-target-description"
                         className="block text-sm font-medium text-slate-900"
                       >
-                        Who are you looking for? *
+                        Describe your targets *
                       </label>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] text-slate-400 mr-0.5">Templates:</span>
+                        <span className="text-[11px] text-slate-400 mr-0.5">Examples:</span>
                         {PROMPT_TEMPLATES.map((tpl) => (
                           <button
                             key={tpl.label}
@@ -1682,7 +1774,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                 setLocations(tpl.defaultCountries);
                               }
                             }}
-                            className="px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-violet-50 hover:text-violet-800 rounded-md transition-colors"
+                            className="px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-violet-50 hover:text-violet-800 rounded-md transition-colors whitespace-nowrap"
                           >
                             {tpl.label}
                           </button>
@@ -1700,7 +1792,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         setIdealCustomerCriteria(val);
                         setIndustry(deriveTargetLabel(val));
                       }}
-                      placeholder="e.g. Active Shopify DTC merchants in fashion or skincare open to wholesale or partnerships, including website, founder or partnerships email, and LinkedIn."
+                      placeholder="e.g. Active Shopify skincare or fashion brands open to wholesale or partnerships — include website, founder email, and LinkedIn."
                       className="w-full px-4 py-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed resize-y"
                     />
                   </div>
@@ -1711,13 +1803,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         htmlFor="agent-location-target"
                         className="block text-sm font-medium text-slate-900 mb-1.5"
                       >
-                        Target Countries *
+                        Where are they located? *
                       </label>
                       <CountrySelector
                         id="agent-location-target"
                         value={locations}
                         onChange={setLocations}
-                        placeholder="Select countries or Global..."
+                        placeholder="Pick countries or choose Global..."
                         maxLength={300}
                       />
                     </div>
@@ -1727,7 +1819,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         htmlFor="agent-custom-lead-count"
                         className="block text-sm font-medium text-slate-900 mb-1.5"
                       >
-                        Leads to Extract
+                        How many targets?
                       </label>
                       <input
                         id="agent-custom-lead-count"
@@ -1754,15 +1846,15 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           setProspectCount(normalized);
                           setCustomCountInput(String(normalized));
                         }}
-                        placeholder="Enter number (e.g. 10, 50, 100)"
+                        placeholder="e.g. 10, 25, 50"
                         className="w-full px-4 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
                       />
                     </div>
                   </div>
 
                   <div className="pt-4 border-t border-slate-100 space-y-3">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Optional Filters
+                    <div className="text-xs font-semibold text-slate-500">
+                      Refine your search (optional)
                     </div>
                     <div className="grid sm:grid-cols-3 gap-4 items-start">
                       <div>
@@ -1770,7 +1862,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           htmlFor="agent-best-role-input"
                           className="block text-xs font-medium text-slate-700 mb-1.5"
                         >
-                          Best Role to Pitch
+                          Who to contact
                         </label>
                         <input
                           id="agent-best-role-input"
@@ -1778,7 +1870,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           maxLength={LIMITS.DECISION_MAKERS}
                           value={decisionMakerTitles}
                           onChange={(e) => setDecisionMakerTitles(e.target.value)}
-                          placeholder="e.g. Head of Retention, Founder"
+                          placeholder="e.g. Founder, Head of Growth"
                           className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
                         />
                       </div>
@@ -1788,7 +1880,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           htmlFor="agent-exclude-input"
                           className="block text-xs font-medium text-slate-700 mb-1.5"
                         >
-                          Exclude / Avoid
+                          Leave out
                         </label>
                         <input
                           id="agent-exclude-input"
@@ -1806,7 +1898,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           htmlFor="agent-name-input"
                           className="block text-xs font-medium text-slate-700 mb-1.5"
                         >
-                          Search Label (for CSV)
+                          Search name
                         </label>
                         <input
                           ref={targetNameInputRef}
@@ -1815,7 +1907,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           maxLength={LIMITS.BOT_NAME}
                           value={botName}
                           onChange={(e) => setBotName(e.target.value)}
-                          placeholder="e.g. US Skincare Stores"
+                          placeholder="e.g. US Skincare Brands"
                           className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
                         />
                       </div>
@@ -1827,8 +1919,8 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                       <span>
                         {discoveryProgress && discoveryProgress.target > 15
-                          ? `Discovering & verifying live targets in ${locations}: ${discoveryProgress.found} / ${discoveryProgress.target} found...`
-                          : `Discovering candidates, inspecting live websites, and verifying exact matches in ${locations}...`}
+                          ? `Finding matching targets in ${locations}: ${discoveryProgress.found} of ${discoveryProgress.target} ready...`
+                          : `Finding targets and checking live websites in ${locations}...`}
                       </span>
                     </div>
                   )}
@@ -1845,7 +1937,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg shrink-0 whitespace-nowrap"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Retry</span>
+                        <span>Try again</span>
                       </button>
                     </div>
                   )}
@@ -1853,7 +1945,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
                     <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
                       <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Every result is live-checked for active website and criteria fit</span>
+                      <span>Every result is checked for an active website and match quality</span>
                     </div>
                     <button
                       type="submit"
@@ -1862,17 +1954,17 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         !locations.trim() ||
                         runningStep1
                       }
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-40 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-40 whitespace-nowrap shrink-0"
                     >
                       {runningStep1 ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Verifying Targets...</span>
+                          <span>Finding targets...</span>
                         </>
                       ) : (
                         <>
                           <Search className="w-4 h-4" />
-                          <span>Find Verified Targets</span>
+                          <span>Find my targets</span>
                         </>
                       )}
                     </button>
@@ -1901,9 +1993,15 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 {verificationSummary && verificationSummary.candidatesChecked > 0 && (
                   <>
                     <span>·</span>
-                    <span className="text-emerald-700 font-medium">
-                      {verificationSummary.accurateMatchCount} verified
-                    </span>
+                    {verificationSummary.auditStatus === 'completed' ? (
+                      <span className="text-emerald-700 font-medium">
+                        {verificationSummary.accurateMatchCount} audited
+                      </span>
+                    ) : (
+                      <span className="text-amber-700 font-medium">
+                        {verificationSummary.liveVerifiedCount} live checked (audit incomplete)
+                      </span>
+                    )}
                   </>
                 )}
               </div>
@@ -1968,6 +2066,36 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
               </button>
             </div>
           </div>
+
+          {verificationSummary &&
+            (verificationSummary.searchGroundingDegraded ||
+              verificationSummary.usedUngroundedFallback ||
+              verificationSummary.auditStatus === 'skipped_timeout' ||
+              verificationSummary.auditStatus === 'failed' ||
+              verificationSummary.modelFallback) && (
+              <div className="px-6 py-2.5 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  {[
+                    verificationSummary.searchGroundingDegraded
+                      ? 'Live web search was temporarily unavailable.'
+                      : '',
+                    verificationSummary.usedUngroundedFallback
+                      ? 'Some candidates came from AI recall and were then checked against live websites.'
+                      : '',
+                    verificationSummary.auditStatus === 'skipped_timeout' ||
+                    verificationSummary.auditStatus === 'failed'
+                      ? 'The secondary fit audit did not finish — review match scores carefully.'
+                      : '',
+                    verificationSummary.modelFallback
+                      ? 'Used the backup model for part of this run.'
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                </span>
+              </div>
+            )}
 
           {showAddCustomTarget && (
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 grid sm:grid-cols-4 gap-3 items-end">
@@ -2135,6 +2263,14 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                               </a>
                             </>
                           )}
+                          {row.prospect.websiteVerified === false && (
+                            <>
+                              <span className="text-slate-300">·</span>
+                              <span className="text-[11px] font-medium text-amber-700">
+                                Unverified URL
+                              </span>
+                            </>
+                          )}
                           {row.businessEmail && (
                             <>
                               <span className="text-slate-300">·</span>
@@ -2155,6 +2291,25 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                 >
                                   <Copy className="w-3 h-3" />
                                 </button>
+                                {(row.prospect.emailMxStatus === 'valid' ||
+                                  row.prospect.emailReliability === 'business_desk') && (
+                                  <span className="text-[10px] text-slate-400 font-sans">
+                                    {[
+                                      row.prospect.emailReliability === 'personal'
+                                        ? 'Personal'
+                                        : row.prospect.emailReliability === 'business_desk'
+                                          ? 'Role inbox'
+                                          : '',
+                                      row.prospect.emailMxStatus === 'valid'
+                                        ? 'MX ok'
+                                        : row.prospect.emailMxStatus === 'unknown'
+                                          ? 'MX unchecked'
+                                          : '',
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                  </span>
+                                )}
                               </span>
                             </>
                           )}
@@ -2407,9 +2562,41 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                        Email
-                      </label>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label className="block text-[11px] font-medium text-slate-600">
+                          Email
+                        </label>
+                        {row.businessEmail && (
+                          <span className="text-[10px] font-medium text-slate-400 truncate">
+                            {[
+                              row.lookupResult?.emailSource &&
+                              row.lookupResult.emailSource !== 'none'
+                                ? row.lookupResult.emailSource === 'website'
+                                  ? 'Website'
+                                  : row.lookupResult.emailSource
+                                : row.prospect.emailSource === 'live_site'
+                                  ? 'Website'
+                                  : '',
+                              (row.lookupResult?.emailReliability ??
+                                row.prospect.emailReliability) === 'personal'
+                                ? 'Personal'
+                                : (row.lookupResult?.emailReliability ??
+                                      row.prospect.emailReliability) === 'business_desk'
+                                  ? 'Role inbox'
+                                  : '',
+                              (row.lookupResult?.emailMxStatus ?? row.prospect.emailMxStatus) ===
+                              'valid'
+                                ? 'MX ok'
+                                : (row.lookupResult?.emailMxStatus ??
+                                      row.prospect.emailMxStatus) === 'unknown'
+                                  ? 'MX unchecked'
+                                  : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        )}
+                      </div>
                       <input
                         type="email"
                         maxLength={LIMITS.EMAIL}
@@ -2736,6 +2923,19 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       >
                         Open in Outreach
                       </button>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-slate-800">
+                        Master Offer Template (AI customizes for each target)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={masterTemplate}
+                        onChange={(e) => setMasterTemplate(e.target.value)}
+                        placeholder="Enter master template structure..."
+                        className="w-full px-3.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed"
+                      />
                     </div>
 
                     <div className="grid sm:grid-cols-3 gap-3">

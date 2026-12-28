@@ -3,22 +3,31 @@ import {
   ArrowRight,
   Building2,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   ExternalLink,
   FileSpreadsheet,
   FolderPlus,
   Globe,
+  Instagram,
+  Layers,
+  Linkedin,
   ListPlus,
   Loader2,
   Mail,
   MailCheck,
   MoreVertical,
   Pencil,
+  Phone,
+  Plus,
   Search,
   Sparkles,
+  Target,
   Trash2,
   Upload,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -28,7 +37,10 @@ import {
   createOutreachList,
   deleteLead,
   deleteLeadsBatch,
+  deleteOutreachList,
   importLeadsBatch,
+  removeLeadFromOutreachList,
+  renameOutreachList,
   sanitizeExternalUrl,
   transferLeadToClient,
   updateLead,
@@ -72,6 +84,214 @@ function isPersonalLinkedInUrl(url: string): boolean {
 
 function isCompanyLinkedInUrl(url: string): boolean {
   return /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/(company|school|showcase)\//i.test(url.trim());
+}
+
+function isInstagramUrl(url: string): boolean {
+  return /^https?:\/\/([a-z0-9-]+\.)?instagram\.com\//i.test(url.trim());
+}
+
+function isTikTokUrl(url: string): boolean {
+  return /^https?:\/\/([a-z0-9-]+\.)?tiktok\.com\//i.test(url.trim());
+}
+
+function formatWebsiteLabel(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./i, '');
+    if (
+      host.includes('instagram.com') ||
+      host.includes('tiktok.com') ||
+      host.includes('linkedin.com')
+    ) {
+      const pathPart = parsed.pathname.replace(/\/+$/, '');
+      return pathPart && pathPart !== '/' ? `${host}${pathPart}` : host;
+    }
+    return host;
+  } catch {
+    return url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0] || url;
+  }
+}
+
+interface ParsedLeadIntelligence {
+  websiteUrl: string;
+  websiteName: string;
+  isSocialWebsiteFallback: boolean;
+  contactPageUrl: string;
+  phone: string;
+  personalLinkedInUrl: string;
+  companyLinkedInUrl: string;
+  linkedInPeopleUrl: string;
+  instagramUrl: string;
+  tiktokUrl: string;
+  socialLinks: Array<{
+    key: string;
+    label: string;
+    url: string;
+    platform: 'linkedin' | 'company-linkedin' | 'instagram' | 'tiktok' | 'people';
+  }>;
+  hasPlaceholderContact: boolean;
+  leadReason: string;
+}
+
+function parseLeadIntelligence(lead: Lead): ParsedLeadIntelligence {
+  const safeRawWebsite = sanitizeExternalUrl(lead.website);
+  const safeRawLinkedIn = sanitizeExternalUrl(lead.linkedInUrl);
+  const notesText = lead.notes || '';
+
+  const igMatch =
+    notesText.match(/Instagram:\s*(https?:\/\/[^\s|]+)/i) ??
+    notesText.match(/(https?:\/\/(?:www\.)?instagram\.com\/[^\s|]+)/i);
+  const ttMatch =
+    notesText.match(/TikTok:\s*(https?:\/\/[^\s|]+)/i) ??
+    notesText.match(/(https?:\/\/(?:www\.)?tiktok\.com\/[^\s|]+)/i);
+  const personalLiNoteMatch = notesText.match(
+    /(https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[^\s|]+)/i
+  );
+  const companyLiMatch =
+    notesText.match(/Company LinkedIn:\s*(https?:\/\/[^\s|]+)/i) ??
+    notesText.match(/(https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:company|school|showcase)\/[^\s|]+)/i);
+  const liPeopleMatch = notesText.match(/LinkedIn People:\s*(https?:\/\/[^\s|]+)/i);
+  const liSearchMatch = notesText.match(/LinkedIn search:\s*(https?:\/\/[^\s|]+)/i);
+  const contactPageMatch = notesText.match(/Contact(?:\s+page)?:\s*(https?:\/\/[^\s|]+)/i);
+  const phoneMatch = notesText.match(/Phone:\s*([^\n|]+)/i);
+
+  const personalLinkedInUrl = sanitizeExternalUrl(
+    (safeRawLinkedIn && isPersonalLinkedInUrl(safeRawLinkedIn) ? safeRawLinkedIn : '') ||
+      (safeRawWebsite && isPersonalLinkedInUrl(safeRawWebsite) ? safeRawWebsite : '') ||
+      personalLiNoteMatch?.[1] ||
+      ''
+  );
+
+  const companyLinkedInUrl = sanitizeExternalUrl(
+    companyLiMatch?.[1] ||
+      (safeRawLinkedIn && isCompanyLinkedInUrl(safeRawLinkedIn) ? safeRawLinkedIn : '') ||
+      (safeRawWebsite && isCompanyLinkedInUrl(safeRawWebsite) ? safeRawWebsite : '')
+  );
+
+  const instagramUrl = sanitizeExternalUrl(
+    igMatch?.[1] || (safeRawWebsite && isInstagramUrl(safeRawWebsite) ? safeRawWebsite : '')
+  );
+
+  const tiktokUrl = sanitizeExternalUrl(
+    ttMatch?.[1] || (safeRawWebsite && isTikTokUrl(safeRawWebsite) ? safeRawWebsite : '')
+  );
+
+  const isSocialWebsiteFallback = Boolean(
+    safeRawWebsite &&
+      (isInstagramUrl(safeRawWebsite) ||
+        isTikTokUrl(safeRawWebsite) ||
+        isPersonalLinkedInUrl(safeRawWebsite) ||
+        isCompanyLinkedInUrl(safeRawWebsite))
+  );
+
+  const cleanTargetName =
+    lead.contactName &&
+    !lead.contactName.startsWith('Target:') &&
+    !lead.contactName.includes('Verify Contact') &&
+    !lead.contactName.includes('To Identify')
+      ? lead.contactName
+      : '';
+
+  const linkedInPeopleUrl = sanitizeExternalUrl(
+    liPeopleMatch?.[1] ??
+      liSearchMatch?.[1] ??
+      (companyLinkedInUrl
+        ? `${companyLinkedInUrl.replace(/\/+$/, '')}/people/${
+            lead.jobTitle ? `?keywords=${encodeURIComponent(lead.jobTitle)}` : ''
+          }`
+        : `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
+            cleanTargetName
+              ? `${cleanTargetName} ${lead.companyName}`
+              : `${lead.companyName} ${lead.jobTitle}`
+          )}`)
+  );
+
+  const contactPageUrl = sanitizeExternalUrl(contactPageMatch?.[1] || '');
+  const phone = (phoneMatch?.[1] || '').trim();
+
+  const socialLinks: ParsedLeadIntelligence['socialLinks'] = [];
+  if (personalLinkedInUrl) {
+    socialLinks.push({
+      key: 'personal-li',
+      label: 'Decision Maker LinkedIn',
+      url: personalLinkedInUrl,
+      platform: 'linkedin',
+    });
+  }
+  if (companyLinkedInUrl && companyLinkedInUrl !== personalLinkedInUrl) {
+    socialLinks.push({
+      key: 'company-li',
+      label: 'Company LinkedIn',
+      url: companyLinkedInUrl,
+      platform: 'company-linkedin',
+    });
+  }
+  if (instagramUrl) {
+    socialLinks.push({
+      key: 'instagram',
+      label: 'Instagram',
+      url: instagramUrl,
+      platform: 'instagram',
+    });
+  }
+  if (tiktokUrl) {
+    socialLinks.push({
+      key: 'tiktok',
+      label: 'TikTok',
+      url: tiktokUrl,
+      platform: 'tiktok',
+    });
+  }
+  if (linkedInPeopleUrl && linkedInPeopleUrl !== personalLinkedInUrl) {
+    socialLinks.push({
+      key: 'li-people',
+      label: personalLinkedInUrl ? 'More People on LinkedIn' : 'Find Decision Makers on LinkedIn',
+      url: linkedInPeopleUrl,
+      platform: 'people',
+    });
+  }
+
+  const hasPlaceholderContact =
+    !lead.contactName.trim() ||
+    lead.contactName === 'Decision Maker' ||
+    lead.contactName.startsWith('Target:') ||
+    lead.contactName.includes('To Identify') ||
+    lead.contactName.includes('Verify Contact') ||
+    lead.contactName.endsWith(' Team');
+
+  // Extract clean rationale from notes by removing raw metadata lines/segments
+  const segments = notesText
+    .split(/\r?\n|\s+\|\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const reasonParts = segments.filter((seg) => {
+    if (/^(Instagram|TikTok|Company LinkedIn|LinkedIn People|LinkedIn search|Web Search|Contact(?:\s+page)?|Phone):/i.test(seg)) {
+      return false;
+    }
+    if (/^https?:\/\/\S+$/i.test(seg)) return false;
+    return true;
+  });
+
+  const leadReason =
+    reasonParts.join('\n').trim() ||
+    `Qualified ${lead.industry || 'B2B'} prospect in ${lead.location || 'target market'} (${lead.qualificationScore}/100 fit) targeting ${lead.jobTitle || 'key decision makers'} at ${lead.companyName}.`;
+
+  return {
+    websiteUrl: safeRawWebsite,
+    websiteName: safeRawWebsite ? formatWebsiteLabel(safeRawWebsite) : '',
+    isSocialWebsiteFallback,
+    contactPageUrl,
+    phone,
+    personalLinkedInUrl,
+    companyLinkedInUrl,
+    linkedInPeopleUrl,
+    instagramUrl,
+    tiktokUrl,
+    socialLinks,
+    hasPlaceholderContact,
+    leadReason,
+  };
 }
 
 interface CsvMapping {
@@ -261,9 +481,20 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
   onTransferredToClient,
 }) => {
   const [search, setSearch] = useState('');
+  const [activeListId, setActiveListId] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'All' | LeadStatus>('All');
   const [onlyWithEmail, setOnlyWithEmail] = useState(false);
   const [campaignFilter, setCampaignFilter] = useState<string>('all');
+
+  // List directory CRUD state inside Saved Leads
+  const [createListModalOpen, setCreateListModalOpen] = useState(false);
+  const [createListName, setCreateListName] = useState('');
+  const [createListWithSelected, setCreateListWithSelected] = useState(false);
+  const [creatingList, setCreatingList] = useState(false);
+  const [renamingListId, setRenamingListId] = useState('');
+  const [renameListDraft, setRenameListDraft] = useState('');
+  const [confirmDeleteListId, setConfirmDeleteListId] = useState('');
+  const [savingListAction, setSavingListAction] = useState(false);
 
   // Interactive selection & inspector state
   const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
@@ -354,6 +585,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
   }, [leads, inspectedLeadId]);
 
   useEffect(() => {
+    if (activeListId !== 'all' && !outreachLists.some((l) => l.id === activeListId)) {
+      setActiveListId('all');
+      setRenamingListId('');
+      setConfirmDeleteListId('');
+    }
+  }, [activeListId, outreachLists]);
+
+  useEffect(() => {
     if (!toolbarMenuOpen && !bulkMenuOpen && !rowMenuState) return;
     const handleWindowClick = () => {
       setToolbarMenuOpen(false);
@@ -431,19 +670,97 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
     }
   };
 
-  const openImportModal = () => {
+  const openImportModal = (presetListId?: string) => {
     const validClientId =
       selectedClientId !== 'all' && clients.some((c) => c.id === selectedClientId)
         ? selectedClientId
         : '';
+    const resolvedPreset =
+      typeof presetListId === 'string' && outreachLists.some((l) => l.id === presetListId)
+        ? presetListId
+        : activeListId !== 'all' && outreachLists.some((l) => l.id === activeListId)
+          ? activeListId
+          : 'none';
     setImportClientId(validClientId);
     setCsvFileName('');
     setCsvHeaders([]);
     setCsvRows([]);
     setCsvMapping(null);
-    setImportOutreachChoice('none');
+    setImportOutreachChoice(resolvedPreset);
     setImportNewListName('');
     setImportModalOpen(true);
+  };
+
+  const handleCreateStandaloneList = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = createListName.trim();
+    if (!trimmed) {
+      onNotify('error', 'Enter a name for the new list.');
+      return;
+    }
+    setCreatingList(true);
+    try {
+      const initialLeadIds = createListWithSelected ? selectedLeadIds : [];
+      const newId = await createOutreachList(uid, trimmed, initialLeadIds);
+      setActiveListId(newId);
+      setCreateListModalOpen(false);
+      setCreateListName('');
+      if (initialLeadIds.length > 0) setSelectedLeadIds([]);
+      onNotify(
+        'success',
+        initialLeadIds.length > 0
+          ? `Created "${trimmed}" with ${initialLeadIds.length} contact(s).`
+          : `Created list "${trimmed}".`
+      );
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Unable to create list.');
+    } finally {
+      setCreatingList(false);
+    }
+  };
+
+  const handleRenameActiveList = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renamingListId) return;
+    const trimmed = renameListDraft.trim();
+    if (!trimmed) {
+      onNotify('error', 'List name cannot be empty.');
+      return;
+    }
+    setSavingListAction(true);
+    try {
+      await renameOutreachList(renamingListId, trimmed);
+      setRenamingListId('');
+      onNotify('success', `Renamed list to "${trimmed}".`);
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Unable to rename list.');
+    } finally {
+      setSavingListAction(false);
+    }
+  };
+
+  const handleDeleteActiveList = async (list: OutreachList) => {
+    setSavingListAction(true);
+    try {
+      await deleteOutreachList(list.id);
+      setConfirmDeleteListId('');
+      if (activeListId === list.id) setActiveListId('all');
+      onNotify('success', `Deleted list "${list.name}". Saved leads remain intact.`);
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Unable to delete list.');
+    } finally {
+      setSavingListAction(false);
+    }
+  };
+
+  const handleRemoveLeadFromActiveList = async (list: OutreachList, lead: Lead) => {
+    try {
+      await removeLeadFromOutreachList(list.id, list.leadIds, lead.id);
+      if (inspectedLeadId === lead.id) setInspectedLeadId('');
+      onNotify('success', `Removed ${lead.companyName} from "${list.name}".`);
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Unable to remove lead from list.');
+    }
   };
 
   const loadCsvFile = async (file: File) => {
@@ -953,8 +1270,21 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
     onNotify('success', `Exported ${filtered.length} leads to CSV.`);
   };
 
+  const validLeadIdSet = useMemo(() => new Set(leads.map((l) => l.id)), [leads]);
+
+  const activeList = useMemo(
+    () => (activeListId === 'all' ? null : outreachLists.find((l) => l.id === activeListId) ?? null),
+    [activeListId, outreachLists]
+  );
+
+  const activeListLeadIdSet = useMemo(
+    () => (activeList ? new Set(activeList.leadIds) : null),
+    [activeList]
+  );
+
   const filtered = useMemo(() => {
     return leads.filter((l) => {
+      if (activeListLeadIdSet && !activeListLeadIdSet.has(l.id)) return false;
       if (selectedClientId !== 'all' && l.clientId !== selectedClientId) return false;
       if (statusFilter !== 'All' && l.status !== statusFilter) return false;
       if (onlyWithEmail && !l.businessEmail.trim()) return false;
@@ -967,10 +1297,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
         l.jobTitle.toLowerCase().includes(q) ||
         l.industry.toLowerCase().includes(q) ||
         l.location.toLowerCase().includes(q) ||
-        l.businessEmail.toLowerCase().includes(q)
+        l.businessEmail.toLowerCase().includes(q) ||
+        l.website.toLowerCase().includes(q)
       );
     });
-  }, [leads, selectedClientId, statusFilter, onlyWithEmail, campaignFilter, search]);
+  }, [
+    leads,
+    activeListLeadIdSet,
+    selectedClientId,
+    statusFilter,
+    onlyWithEmail,
+    campaignFilter,
+    search,
+  ]);
 
   const clientMap = new Map(clients.map((c) => [c.id, c.companyName]));
   const campaignMap = new Map(campaigns.map((c) => [c.id, c.name]));
@@ -987,6 +1326,34 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
     () => leads.find((l) => l.id === inspectedLeadId) ?? null,
     [leads, inspectedLeadId]
   );
+  const inspectedIndex = useMemo(
+    () => (inspectedLead ? filtered.findIndex((l) => l.id === inspectedLead.id) : -1),
+    [filtered, inspectedLead]
+  );
+  const prevInspectedLead = inspectedIndex > 0 ? filtered[inspectedIndex - 1] : null;
+  const nextInspectedLead =
+    inspectedIndex >= 0 && inspectedIndex < filtered.length - 1
+      ? filtered[inspectedIndex + 1]
+      : null;
+
+  useEffect(() => {
+    if (!inspectedLead) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setInspectedLeadId('');
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft' && prevInspectedLead) {
+        setInspectedLeadId(prevInspectedLead.id);
+      } else if (e.key === 'ArrowRight' && nextInspectedLead) {
+        setInspectedLeadId(nextInspectedLead.id);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [inspectedLead, prevInspectedLead, nextInspectedLead]);
 
   const toggleLeadSelection = (leadId: string) => {
     setSelectedLeadIds((prev) =>
@@ -1072,7 +1439,9 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
   };
 
   const handleClearAllLeads = async () => {
-    const visibleOrAllIds = (selectedClientId === 'all' ? leads : filtered).map((l) => l.id);
+    const visibleOrAllIds = (
+      selectedClientId === 'all' && activeListId === 'all' ? leads : filtered
+    ).map((l) => l.id);
     if (visibleOrAllIds.length === 0) return;
     setClearingLeads(true);
     try {
@@ -1198,13 +1567,186 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
           <button
             type="button"
-            onClick={openImportModal}
+            onClick={() => openImportModal()}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap shrink-0"
           >
             <Upload className="w-4 h-4" />
             <span>Import Leads</span>
           </button>
         </div>
+      </div>
+
+      {/* Lists Directory Strip — Browse inside different named lists */}
+      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveListId('all');
+                setRenamingListId('');
+                setConfirmDeleteListId('');
+              }}
+              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                activeListId === 'all'
+                  ? 'border-violet-600 bg-violet-50 text-violet-950 font-semibold'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>All Saved Leads</span>
+              <span className="font-mono tabular-nums text-[11px] text-slate-500">
+                {leads.length}
+              </span>
+            </button>
+
+            {outreachLists.map((list) => {
+              const memberCount = list.leadIds.filter((id) => validLeadIdSet.has(id)).length;
+              const isSelectedList = activeListId === list.id;
+              return (
+                <button
+                  key={list.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveListId(list.id);
+                    setRenamingListId('');
+                    setConfirmDeleteListId('');
+                  }}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                    isSelectedList
+                      ? 'border-violet-600 bg-violet-50 text-violet-950 font-semibold'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="truncate max-w-[180px]">{list.name}</span>
+                  <span className="font-mono tabular-nums text-[11px] text-slate-500">
+                    {memberCount}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setCreateListName('');
+              setCreateListWithSelected(selectedLeadIds.length > 0);
+              setCreateListModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50/70 hover:bg-violet-100 border border-violet-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New List</span>
+          </button>
+        </div>
+
+        {/* Active List Context Header when viewing inside a specific list */}
+        {activeList && (
+          <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              {renamingListId === activeList.id ? (
+                <form onSubmit={handleRenameActiveList} className="flex items-center gap-2 max-w-md">
+                  <input
+                    type="text"
+                    autoFocus
+                    maxLength={LIMITS.OUTREACH_LIST_NAME}
+                    value={renameListDraft}
+                    onChange={(e) => setRenameListDraft(e.target.value)}
+                    className="flex-1 px-2.5 py-1 text-xs border border-violet-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingListAction}
+                    className="px-2.5 py-1 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRenamingListId('')}
+                    className="px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-slate-900">{activeList.name}</span>
+                  <span className="text-xs text-slate-500 font-mono tabular-nums">
+                    {activeList.leadIds.filter((id) => validLeadIdSet.has(id)).length} lead
+                    {activeList.leadIds.filter((id) => validLeadIdSet.has(id)).length === 1
+                      ? ''
+                      : 's'}{' '}
+                    in list · Click any row to open full Lead Card
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {confirmDeleteListId === activeList.id ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={savingListAction}
+                    onClick={() => void handleDeleteActiveList(activeList)}
+                    className="px-2.5 py-1.5 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {savingListAction ? 'Deleting...' : 'Confirm Delete List'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingListAction}
+                    onClick={() => setConfirmDeleteListId('')}
+                    className="px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openImportModal(activeList.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Import to List</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRenamingListId(activeList.id);
+                      setRenameListDraft(activeList.name);
+                      setConfirmDeleteListId('');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Rename</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteListId(activeList.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-700 bg-white border border-slate-200 hover:bg-red-50 rounded-lg whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete List</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenOutreachList(activeList.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+                  >
+                    <span>Open in Outreach</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Unified Filter Strip */}
@@ -1428,433 +1970,768 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
         </div>
       )}
 
-      {/* Interactive Contacts Table + Optional Contact Inspector Split */}
+      {/* Interactive Contacts Table */}
       {filtered.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
           <Users className="w-8 h-8 text-slate-400 mx-auto" />
           <h2 className="mt-3 text-base font-semibold text-slate-900">
-            {leads.length === 0 ? 'No contacts saved yet' : 'No contacts match current filters'}
+            {activeList
+              ? `No leads in "${activeList.name}" yet`
+              : leads.length === 0
+                ? 'No contacts saved yet'
+                : 'No contacts match current filters'}
           </h2>
           <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
-            {leads.length === 0
-              ? 'Find verified targets in Target Finder or upload a CSV file of contacts, then select the contacts to add to Outreach.'
-              : 'Clear your filters or import a CSV file to build your outreach list.'}
+            {activeList
+              ? 'Add saved leads to this list from All Saved Leads or import a CSV directly into this list.'
+              : leads.length === 0
+                ? 'Find verified targets in Target Finder or upload a CSV file of contacts, then select the contacts to add to Outreach.'
+                : 'Clear your filters or import a CSV file to build your outreach list.'}
           </p>
-          {leads.length === 0 && (
-            <div className="mt-5 flex items-center justify-center gap-3">
+          {activeList ? (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('leadgen-bot')}
-                className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                onClick={() => setActiveListId('all')}
+                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
               >
-                Find Targets
+                Browse All Saved Leads
               </button>
               <button
                 type="button"
-                onClick={openImportModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+                onClick={() => openImportModal(activeList.id)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
               >
                 <Upload className="w-4 h-4" />
-                <span>Import Leads (CSV)</span>
+                <span>Import CSV to List</span>
               </button>
             </div>
+          ) : (
+            leads.length === 0 && (
+              <div className="mt-5 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('leadgen-bot')}
+                  className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                >
+                  Find Targets
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openImportModal()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Import Leads (CSV)</span>
+                </button>
+              </div>
+            )
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          <div
-            className={`${
-              inspectedLead ? 'xl:col-span-8' : 'xl:col-span-12'
-            } bg-white border border-slate-200 rounded-xl overflow-hidden`}
-          >
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
-                    <th className="py-3 pl-4 pr-2 w-10">
-                      <input
-                        type="checkbox"
-                        checked={allFilteredSelected}
-                        onChange={handleToggleSelectAllFiltered}
-                        aria-label="Select all contacts"
-                        className="h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
-                      />
-                    </th>
-                    <th className="py-3 px-4">Contact &amp; Company</th>
-                    <th className="py-3 px-4">Email &amp; Links</th>
-                    <th className="py-3 px-4">Market</th>
-                    <th className="py-3 px-4 text-right">Fit</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {filtered.map((lead) => {
-                    const isChecked = selectedSet.has(lead.id);
-                    const isInspected = inspectedLeadId === lead.id;
-                    const safeWeb = sanitizeExternalUrl(lead.website);
-                    const safeLi = sanitizeExternalUrl(lead.linkedInUrl);
-                    const hasPersonalLi = Boolean(safeLi && isPersonalLinkedInUrl(safeLi));
-                    const hasLegacyCompanyLi = Boolean(safeLi && isCompanyLinkedInUrl(safeLi));
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+                  <th className="py-3 pl-4 pr-2 w-10">
+                    <input
+                      type="checkbox"
+                      checked={allFilteredSelected}
+                      onChange={handleToggleSelectAllFiltered}
+                      aria-label="Select all contacts"
+                      className="h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
+                    />
+                  </th>
+                  <th className="py-3 px-4">Company &amp; Website</th>
+                  <th className="py-3 px-4">Decision Maker &amp; Socials</th>
+                  <th className="py-3 px-4">Market</th>
+                  <th className="py-3 px-4 text-right">Fit</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {filtered.map((lead) => {
+                  const isChecked = selectedSet.has(lead.id);
+                  const isInspected = inspectedLeadId === lead.id;
+                  const intel = parseLeadIntelligence(lead);
 
-                    const liPeopleMatch = lead.notes.match(/LinkedIn People:\s*(https?:\/\/\S+)/i);
-                    const liSearchMatch = lead.notes.match(/LinkedIn search:\s*(https?:\/\/\S+)/i);
-                    const companyLiMatch = lead.notes.match(/Company LinkedIn:\s*(https?:\/\/\S+)/i);
-                    const safeCompanyLi = sanitizeExternalUrl(
-                      companyLiMatch?.[1] ?? (hasLegacyCompanyLi ? safeLi : '')
-                    );
-
-                    const cleanTargetName =
-                      lead.contactName &&
-                      !lead.contactName.startsWith('Target:') &&
-                      !lead.contactName.includes('Verify Contact') &&
-                      !lead.contactName.includes('To Identify')
-                        ? lead.contactName
-                        : '';
-
-                    const safeLiPeople = sanitizeExternalUrl(
-                      liPeopleMatch?.[1] ??
-                        liSearchMatch?.[1] ??
-                        (safeCompanyLi
-                          ? `${safeCompanyLi.replace(/\/+$/, '')}/people/${
-                              lead.jobTitle ? `?keywords=${encodeURIComponent(lead.jobTitle)}` : ''
-                            }`
-                          : `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-                              cleanTargetName
-                                ? `${cleanTargetName} ${lead.companyName}`
-                                : `${lead.companyName} ${lead.jobTitle}`
-                            )}`)
-                    );
-
-                    return (
-                      <tr
-                        key={lead.id}
-                        onClick={() =>
-                          setInspectedLeadId((prev) => (prev === lead.id ? '' : lead.id))
-                        }
-                        className={`cursor-pointer transition-colors ${
-                          isInspected
-                            ? 'bg-violet-50/70'
-                            : isChecked
-                              ? 'bg-violet-50/30 hover:bg-violet-50/50'
-                              : 'hover:bg-slate-50/70'
-                        }`}
+                  return (
+                    <tr
+                      key={lead.id}
+                      onClick={() => setInspectedLeadId(lead.id)}
+                      className={`cursor-pointer transition-colors ${
+                        isInspected
+                          ? 'bg-violet-50/70'
+                          : isChecked
+                            ? 'bg-violet-50/30 hover:bg-violet-50/50'
+                            : 'hover:bg-slate-50/70'
+                      }`}
+                    >
+                      <td
+                        className="py-3.5 pl-4 pr-2 align-top"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        <td
-                          className="py-3.5 pl-4 pr-2 align-top"
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleLeadSelection(lead.id)}
+                          aria-label={`Select ${lead.contactName}`}
+                          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
+                        />
+                      </td>
+
+                      <td className="py-3.5 px-4 align-top">
+                        <div className="font-semibold text-slate-900">{lead.companyName}</div>
+                        <div
+                          className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => toggleLeadSelection(lead.id)}
-                            aria-label={`Select ${lead.contactName}`}
-                            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
-                          />
-                        </td>
+                          {intel.websiteUrl ? (
+                            <a
+                              href={intel.websiteUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-violet-700 hover:underline truncate max-w-[200px]"
+                            >
+                              <Globe className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{intel.websiteName}</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          ) : (
+                            <span className="text-slate-400">No website listed</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-[240px]">
+                          {intel.leadReason}
+                        </div>
+                      </td>
 
-                        <td className="py-3.5 px-4 align-top">
-                          <div className="font-semibold text-slate-900">{lead.contactName}</div>
-                          <div className="text-xs text-slate-600 mt-0.5">{lead.jobTitle}</div>
-                          <div
-                            className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5"
-                            onClick={(e) => e.stopPropagation()}
+                      <td className="py-3.5 px-4 align-top text-xs space-y-1">
+                        <div className="font-medium text-slate-900">{lead.contactName}</div>
+                        <div className="text-slate-600">{lead.jobTitle}</div>
+                        <div
+                          className="flex items-center gap-1.5 max-w-[220px]"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {lead.businessEmail ? (
+                            <>
+                              <a
+                                href={`mailto:${lead.businessEmail}`}
+                                className="text-violet-700 font-mono truncate hover:underline"
+                              >
+                                {lead.businessEmail}
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyEmail(lead.id, lead.businessEmail)}
+                                title="Copy email"
+                                className="text-slate-400 hover:text-slate-700 shrink-0"
+                              >
+                                {copiedEmailId === lead.id ? (
+                                  <Check className="w-3 h-3 text-emerald-700" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">No direct email</span>
+                          )}
+                        </div>
+                        <div
+                          className="flex flex-wrap items-center gap-2.5 pt-0.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {intel.personalLinkedInUrl && (
+                            <a
+                              href={intel.personalLinkedInUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline"
+                            >
+                              <span>LinkedIn</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {intel.instagramUrl && (
+                            <a
+                              href={intel.instagramUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
+                            >
+                              <span>Instagram</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {intel.tiktokUrl && (
+                            <a
+                              href={intel.tiktokUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
+                            >
+                              <span>TikTok</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 align-top text-xs">
+                        <div className="text-slate-800">{lead.industry}</div>
+                        <div className="text-slate-500 mt-0.5">{lead.location}</div>
+                      </td>
+
+                      <td className="py-3.5 px-4 align-top text-right font-mono tabular-nums">
+                        <span
+                          className={`font-semibold ${
+                            lead.qualificationScore >= qualificationThreshold
+                              ? 'text-emerald-700'
+                              : 'text-slate-700'
+                          }`}
+                        >
+                          {lead.qualificationScore}
+                        </span>
+                      </td>
+
+                      <td
+                        className="py-3.5 px-4 align-top"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <select
+                          aria-label={`Status for ${lead.contactName}`}
+                          value={lead.status}
+                          onChange={(e) => {
+                            const nextStatus = e.target.value as LeadStatus;
+                            if (nextStatus === 'Converted' && lead.status !== 'Converted') {
+                              openTransferModal(lead);
+                              return;
+                            }
+                            void updateLeadStatus(
+                              uid,
+                              lead.id,
+                              lead.clientId,
+                              lead.contactName,
+                              nextStatus
+                            );
+                          }}
+                          className="text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-violet-600"
+                        >
+                          {LEAD_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+
+                      <td
+                        className="py-3.5 px-5 align-top text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setInspectedLeadId(lead.id)}
+                            className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
                           >
-                            <span>{lead.companyName}</span>
-                            {safeWeb && (
-                              <a
-                                href={safeWeb}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`Open ${lead.companyName} website`}
-                                className="text-violet-700 hover:text-violet-800"
-                              >
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
-                          </div>
-                        </td>
+                            View Card
+                          </button>
 
-                        <td
-                          className="py-3.5 px-4 align-top text-xs space-y-1"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="flex items-center gap-1.5 max-w-[220px]">
-                            {lead.businessEmail ? (
-                              <>
-                                <a
-                                  href={`mailto:${lead.businessEmail}`}
-                                  className="text-violet-700 font-mono truncate hover:underline"
-                                >
-                                  {lead.businessEmail}
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={() => void handleCopyEmail(lead.id, lead.businessEmail)}
-                                  title="Copy email"
-                                  className="text-slate-400 hover:text-slate-700 shrink-0"
-                                >
-                                  {copiedEmailId === lead.id ? (
-                                    <Check className="w-3 h-3 text-emerald-700" />
-                                  ) : (
-                                    <Copy className="w-3 h-3" />
-                                  )}
-                                </button>
-                              </>
-                            ) : (
-                              <span className="text-slate-400">No direct email</span>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            {hasPersonalLi && (
-                              <a
-                                href={safeLi}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline"
-                              >
-                                <span>LinkedIn</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
-                            {safeLiPeople && safeLiPeople !== safeLi && (
-                              <a
-                                href={safeLiPeople}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
-                              >
-                                <span>Find People</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
-                          </div>
-                        </td>
-
-                        <td className="py-3.5 px-4 align-top text-xs">
-                          <div className="text-slate-800">{lead.industry}</div>
-                          <div className="text-slate-500 mt-0.5">{lead.location}</div>
-                        </td>
-
-                        <td className="py-3.5 px-4 align-top text-right font-mono tabular-nums">
-                          <span
-                            className={`font-semibold ${
-                              lead.qualificationScore >= qualificationThreshold
-                                ? 'text-emerald-700'
-                                : 'text-slate-700'
-                            }`}
+                          <button
+                            type="button"
+                            onClick={() => openOutreachModal([lead])}
+                            title="Add to Outreach List"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg transition-colors whitespace-nowrap"
                           >
-                            {lead.qualificationScore}
-                          </span>
-                        </td>
+                            <ListPlus className="w-3.5 h-3.5" />
+                            <span>Outreach</span>
+                          </button>
 
-                        <td
-                          className="py-3.5 px-4 align-top"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <select
-                            aria-label={`Status for ${lead.contactName}`}
-                            value={lead.status}
-                            onChange={(e) => {
-                              const nextStatus = e.target.value as LeadStatus;
-                              if (nextStatus === 'Converted' && lead.status !== 'Converted') {
-                                openTransferModal(lead);
-                                return;
-                              }
-                              void updateLeadStatus(
-                                uid,
-                                lead.id,
-                                lead.clientId,
-                                lead.contactName,
-                                nextStatus
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setToolbarMenuOpen(false);
+                              setBulkMenuOpen(false);
+                              setRowMenuState((prev) =>
+                                prev?.leadId === lead.id
+                                  ? null
+                                  : {
+                                      leadId: lead.id,
+                                      top: Math.min(rect.bottom + 6, window.innerHeight - 310),
+                                      right: Math.max(12, window.innerWidth - rect.right),
+                                    }
                               );
                             }}
-                            className="text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-violet-600"
+                            aria-label={`Options for ${lead.contactName}`}
+                            title="More options"
+                            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
                           >
-                            {LEAD_STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-
-                        <td
-                          className="py-3.5 px-5 align-top text-right whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                const rect = e.currentTarget.getBoundingClientRect();
-                                setToolbarMenuOpen(false);
-                                setBulkMenuOpen(false);
-                                setRowMenuState((prev) =>
-                                  prev?.leadId === lead.id
-                                    ? null
-                                    : {
-                                        leadId: lead.id,
-                                        top: Math.min(rect.bottom + 6, window.innerHeight - 280),
-                                        right: Math.max(12, window.innerWidth - rect.right),
-                                      }
-                                );
-                              }}
-                              aria-label={`Options for ${lead.contactName}`}
-                              title="More options"
-                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-                            >
-                              {lookingUpLeadId === lead.id || scoringLeadId === lead.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-violet-700" />
-                              ) : (
-                                <MoreVertical className="w-4 h-4" />
-                              )}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => openOutreachModal([lead])}
-                              title="Add to Outreach List"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg transition-colors"
-                            >
-                              <ListPlus className="w-3.5 h-3.5" />
-                              <span>Outreach</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            {lookingUpLeadId === lead.id || scoringLeadId === lead.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin text-violet-700" />
+                            ) : (
+                              <MoreVertical className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-
-          {inspectedLead && (
-            <div className="xl:col-span-4 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
-                <div className="min-w-0">
-                  <h3 className="text-base font-semibold text-slate-950 truncate">
-                    {inspectedLead.contactName}
-                  </h3>
-                  <div className="text-xs text-slate-600 mt-0.5">
-                    {inspectedLead.jobTitle} · {inspectedLead.companyName}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setInspectedLeadId('')}
-                  aria-label="Close contact inspector"
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Email</span>
-                  {inspectedLead.businessEmail ? (
-                    <a
-                      href={`mailto:${inspectedLead.businessEmail}`}
-                      className="font-mono text-violet-700 hover:underline truncate"
-                    >
-                      {inspectedLead.businessEmail}
-                    </a>
-                  ) : (
-                    <span className="text-slate-400">Not listed</span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Market</span>
-                  <span className="text-slate-900 font-medium text-right">
-                    {inspectedLead.industry} · {inspectedLead.location}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Qualification Fit</span>
-                  <span className="font-mono tabular-nums font-semibold text-slate-900">
-                    {inspectedLead.qualificationScore}/100
-                  </span>
-                </div>
-                {sanitizeExternalUrl(inspectedLead.website) && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Website</span>
-                    <a
-                      href={sanitizeExternalUrl(inspectedLead.website)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-violet-700 hover:underline truncate"
-                    >
-                      <span className="truncate">{inspectedLead.website}</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                    </a>
-                  </div>
-                )}
-              </div>
-
-              {inspectedLead.notes && (
-                <div className="pt-3 border-t border-slate-100">
-                  <div className="text-xs font-medium text-slate-500 mb-1">Contact Notes</div>
-                  <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap break-words">
-                    {inspectedLead.notes}
-                  </p>
-                </div>
-              )}
-
-              <div className="pt-3 border-t border-slate-200 space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleLeadSelection(inspectedLead.id)}
-                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
-                      selectedSet.has(inspectedLead.id)
-                        ? 'border-violet-600 bg-violet-50 text-violet-900'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>
-                      {selectedSet.has(inspectedLead.id) ? 'Selected' : 'Select Contact'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openOutreachModal([inspectedLead])}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
-                  >
-                    <ListPlus className="w-3.5 h-3.5" />
-                    <span>Add to Outreach</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(inspectedLead)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    <span>Edit Details</span>
-                  </button>
-                  {inspectedLead.status !== 'Converted' && (
-                    <button
-                      type="button"
-                      onClick={() => openTransferModal(inspectedLead)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg whitespace-nowrap"
-                    >
-                      <Building2 className="w-3.5 h-3.5" />
-                      <span>To Client</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       )}
+
+      {/* Click-to-Open 1-Card Lead Intelligence Modal */}
+      {inspectedLead &&
+        (() => {
+          const intel = parseLeadIntelligence(inspectedLead);
+          const cardAiRationale =
+            aiRationale && aiRationale.leadId === inspectedLead.id ? aiRationale : null;
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4"
+              role="dialog"
+              aria-modal="true"
+              onClick={() => setInspectedLeadId('')}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
+              >
+                {/* Card Header */}
+                <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 shrink-0">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold text-slate-950 font-display tracking-tight truncate">
+                      {inspectedLead.companyName}
+                    </h3>
+                    <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{inspectedLead.industry}</span>
+                      <span>·</span>
+                      <span>{inspectedLead.location}</span>
+                      <span>·</span>
+                      <span
+                        className={`font-mono tabular-nums font-semibold ${
+                          inspectedLead.qualificationScore >= qualificationThreshold
+                            ? 'text-emerald-700'
+                            : 'text-slate-800'
+                        }`}
+                      >
+                        Fit {inspectedLead.qualificationScore}/100
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <select
+                      aria-label={`Status for ${inspectedLead.contactName}`}
+                      value={inspectedLead.status}
+                      onChange={(e) => {
+                        const nextStatus = e.target.value as LeadStatus;
+                        if (nextStatus === 'Converted' && inspectedLead.status !== 'Converted') {
+                          openTransferModal(inspectedLead);
+                          return;
+                        }
+                        void updateLeadStatus(
+                          uid,
+                          inspectedLead.id,
+                          inspectedLead.clientId,
+                          inspectedLead.contactName,
+                          nextStatus
+                        );
+                      }}
+                      className="text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-600"
+                    >
+                      {LEAD_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+
+                    {filtered.length > 1 && inspectedIndex >= 0 && (
+                      <div className="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                        <button
+                          type="button"
+                          disabled={!prevInspectedLead}
+                          onClick={() => prevInspectedLead && setInspectedLeadId(prevInspectedLead.id)}
+                          aria-label="Previous lead card"
+                          title="Previous lead (Left Arrow)"
+                          className="p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <span className="px-2 text-[11px] font-mono tabular-nums text-slate-500 border-x border-slate-200">
+                          {inspectedIndex + 1}/{filtered.length}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!nextInspectedLead}
+                          onClick={() => nextInspectedLead && setInspectedLeadId(nextInspectedLead.id)}
+                          aria-label="Next lead card"
+                          title="Next lead (Right Arrow)"
+                          className="p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setInspectedLeadId('')}
+                      aria-label="Close lead card"
+                      className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Card Body: Website, Social Media, Decision Maker, Reason Why Potential Lead */}
+                <div className="overflow-y-auto divide-y divide-slate-200">
+                  {/* 1. Website Name & Clickable Link */}
+                  <div className="px-6 py-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <Globe className="w-3.5 h-3.5 text-violet-700" />
+                        <span>Website</span>
+                      </div>
+                      {intel.isSocialWebsiteFallback && (
+                        <span className="text-[11px] text-slate-500">
+                          Social storefront listed as site
+                        </span>
+                      )}
+                    </div>
+
+                    {intel.websiteUrl ? (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-slate-950 truncate">
+                            {intel.websiteName}
+                          </div>
+                          <a
+                            href={intel.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-mono text-violet-700 hover:underline break-all mt-0.5"
+                          >
+                            <span>{intel.websiteUrl}</span>
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                          </a>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopyEmail(`web-${inspectedLead.id}`, intel.websiteUrl)
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                          >
+                            {copiedEmailId === `web-${inspectedLead.id}` ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Copy Link</span>
+                              </>
+                            )}
+                          </button>
+                          <a
+                            href={intel.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-lg whitespace-nowrap"
+                          >
+                            <span>Visit Site</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-500">
+                        No website URL saved yet. Click Edit Details to add one or scan public sources below.
+                      </p>
+                    )}
+
+                    {intel.contactPageUrl && (
+                      <div className="text-xs text-slate-600 pt-1">
+                        Contact Page:{' '}
+                        <a
+                          href={intel.contactPageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-violet-700 hover:underline break-all"
+                        >
+                          <span>{intel.contactPageUrl}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2. Social Media Links */}
+                  <div className="px-6 py-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <Linkedin className="w-3.5 h-3.5 text-violet-700" />
+                        <span>Social Media Links</span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={lookingUpLeadId === inspectedLead.id}
+                        onClick={() => void handleRowLookupContact(inspectedLead)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:underline disabled:opacity-50 whitespace-nowrap"
+                      >
+                        {lookingUpLeadId === inspectedLead.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Search className="w-3 h-3" />
+                        )}
+                        <span>Scan Public Profiles</span>
+                      </button>
+                    </div>
+
+                    <div className="divide-y divide-slate-100">
+                      {intel.socialLinks.map((item) => (
+                        <div
+                          key={item.key}
+                          className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="inline-flex items-center gap-2 font-medium text-slate-800 shrink-0">
+                            {item.platform === 'instagram' ? (
+                              <Instagram className="w-3.5 h-3.5 text-slate-500" />
+                            ) : item.platform === 'linkedin' ||
+                              item.platform === 'company-linkedin' ||
+                              item.platform === 'people' ? (
+                              <Linkedin className="w-3.5 h-3.5 text-slate-500" />
+                            ) : (
+                              <Globe className="w-3.5 h-3.5 text-slate-500" />
+                            )}
+                            <span>{item.label}</span>
+                          </div>
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-violet-700 hover:underline truncate max-w-[360px]"
+                          >
+                            <span className="truncate">{item.url}</span>
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 3. Decision Maker We Can Contact */}
+                  <div className="px-6 py-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <UserCheck className="w-3.5 h-3.5 text-violet-700" />
+                        <span>Decision Maker to Contact</span>
+                      </div>
+                      {(intel.hasPlaceholderContact || !inspectedLead.businessEmail) && (
+                        <button
+                          type="button"
+                          disabled={lookingUpLeadId === inspectedLead.id}
+                          onClick={() => void handleRowLookupContact(inspectedLead)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {lookingUpLeadId === inspectedLead.id ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Globe className="w-3 h-3" />
+                          )}
+                          <span>Find Decision Maker</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <div className="text-slate-500">Contact Person</div>
+                        <div className="text-sm font-semibold text-slate-950 mt-0.5">
+                          {inspectedLead.contactName}
+                        </div>
+                        <div className="text-slate-600 mt-0.5">{inspectedLead.jobTitle}</div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="text-slate-500">Direct Reach-Out Details</div>
+                        {inspectedLead.businessEmail ? (
+                          <div className="flex items-center gap-2">
+                            <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <a
+                              href={`mailto:${inspectedLead.businessEmail}`}
+                              className="font-mono text-violet-700 hover:underline truncate"
+                            >
+                              {inspectedLead.businessEmail}
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleCopyEmail(inspectedLead.id, inspectedLead.businessEmail)
+                              }
+                              title="Copy email"
+                              className="text-slate-400 hover:text-slate-700 shrink-0"
+                            >
+                              {copiedEmailId === inspectedLead.id ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="text-slate-400">
+                            No direct email yet — use LinkedIn or Find Decision Maker above.
+                          </div>
+                        )}
+
+                        {intel.phone && (
+                          <div className="flex items-center gap-2 text-slate-700 font-mono">
+                            <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span>{intel.phone}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 4. Reason Why This Is a Potential Lead */}
+                  <div className="px-6 py-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <Target className="w-3.5 h-3.5 text-violet-700" />
+                        <span>Why This Is a Potential Lead</span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={scoringLeadId === inspectedLead.id}
+                        onClick={() => void handleAIScore(inspectedLead)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:underline disabled:opacity-50 whitespace-nowrap"
+                      >
+                        {scoringLeadId === inspectedLead.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3 h-3" />
+                        )}
+                        <span>Run AI Fit Check</span>
+                      </button>
+                    </div>
+
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">
+                      {intel.leadReason}
+                    </p>
+
+                    {cardAiRationale && (
+                      <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-semibold text-violet-900 font-mono tabular-nums">
+                            AI Fit Check: {cardAiRationale.score}/100 ({cardAiRationale.recommendedStatus})
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {cardAiRationale.rationale}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={applyAIScore}
+                          className="px-3 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap shrink-0"
+                        >
+                          Apply Score
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Card Footer */}
+                <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleLeadSelection(inspectedLead.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                        selectedSet.has(inspectedLead.id)
+                          ? 'border-violet-600 bg-violet-50 text-violet-900'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{selectedSet.has(inspectedLead.id) ? 'Selected' : 'Select'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(inspectedLead)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+
+                    {activeList && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRemoveLeadFromActiveList(activeList, inspectedLead)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 bg-white border border-slate-300 hover:bg-red-50 rounded-lg whitespace-nowrap"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove from List</span>
+                      </button>
+                    )}
+
+                    {inspectedLead.status !== 'Converted' && (
+                      <button
+                        type="button"
+                        onClick={() => openTransferModal(inspectedLead)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg whitespace-nowrap"
+                      >
+                        <Building2 className="w-3.5 h-3.5" />
+                        <span>To Client</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = inspectedLead;
+                        setInspectedLeadId('');
+                        onDraftOutreachForLead(target);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                    >
+                      <MailCheck className="w-3.5 h-3.5" />
+                      <span>Draft Outreach</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openOutreachModal([inspectedLead])}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+                    >
+                      <ListPlus className="w-3.5 h-3.5" />
+                      <span>Add to List</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
       {/* Edit Lead Modal */}
       {modalOpen && editingLead && (
@@ -2259,6 +3136,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             >
               <button
                 type="button"
+                onClick={() => {
+                  setRowMenuState(null);
+                  setInspectedLeadId(targetLead.id);
+                }}
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-50 flex items-center gap-2"
+              >
+                <Target className="w-3.5 h-3.5 text-violet-700" />
+                <span>Open Lead Card</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => openOutreachModal([targetLead])}
                 className="w-full px-3.5 py-2 text-left text-xs font-medium text-violet-800 hover:bg-violet-50 flex items-center gap-2"
               >
@@ -2325,6 +3213,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 </button>
               )}
               <div className="my-1 border-t border-slate-100" />
+              {activeList && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRowMenuState(null);
+                    void handleRemoveLeadFromActiveList(activeList, targetLead);
+                  }}
+                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Remove from List</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={async () => {
@@ -2342,7 +3243,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-2"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Remove Contact</span>
+                <span>Delete Lead</span>
               </button>
             </div>
           );
@@ -2797,6 +3698,84 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       </span>
                     </>
                   )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create New List Modal */}
+      {createListModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Create New Lead List</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Organize prospects into a dedicated list for browsing and outreach.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateListModalOpen(false)}
+                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateStandaloneList} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  List Name *
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  required
+                  maxLength={LIMITS.OUTREACH_LIST_NAME}
+                  value={createListName}
+                  onChange={(e) => setCreateListName(e.target.value)}
+                  placeholder="e.g., US Shopify Beauty Brands"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                />
+              </div>
+
+              {selectedLeadIds.length > 0 && (
+                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={createListWithSelected}
+                    onChange={(e) => setCreateListWithSelected(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600"
+                  />
+                  <span>
+                    Include {selectedLeadIds.length} currently selected contact
+                    {selectedLeadIds.length === 1 ? '' : 's'}
+                  </span>
+                </label>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={creatingList}
+                  onClick={() => setCreateListModalOpen(false)}
+                  className="px-3.5 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingList}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                >
+                  {creatingList ? 'Creating...' : 'Create List'}
                 </button>
               </div>
             </form>

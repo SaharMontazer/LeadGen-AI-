@@ -1541,14 +1541,21 @@ export async function createProspectSearch(
         fitReason: clip(r.fitReason, 600),
         suggestedTitle: clip(r.suggestedTitle, 140) || 'Decision Maker',
         contactName: clip(r.contactName ?? '', 140),
+        contactNameVerified: Boolean(r.contactNameVerified),
         businessEmail: clip(r.businessEmail ?? '', 254),
+        emailSource: r.emailSource ?? 'none',
+        emailReliability: r.emailReliability ?? 'not_listed',
+        emailMxStatus: r.emailMxStatus ?? 'not_checked',
         linkedInUrl: clip(r.linkedInUrl ?? '', 300),
+        linkedInSource: r.linkedInSource ?? 'none',
         instagramUrl: clip(r.instagramUrl ?? '', 300),
         tiktokUrl: clip(r.tiktokUrl ?? '', 300),
+        socialVerified: Boolean(r.socialVerified),
         contactPageUrl: clip(r.contactPageUrl ?? '', 300),
         platform: clip(r.platform ?? '', 60),
         signals: clipList(r.signals, 8, 40),
         fitScore: Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 75,
+        audited: Boolean(r.audited),
       };
     });
     const cleanSources = input.sources.slice(0, 30).map((s) => ({

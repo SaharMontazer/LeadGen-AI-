@@ -1,5 +1,11 @@
 import { auth } from './firebase';
-import type { DiscoveredProspect, GroundingSource, MessagingAngle } from '../types/models';
+import type {
+  DiscoveredProspect,
+  EmailMxStatus,
+  FieldSource,
+  GroundingSource,
+  MessagingAngle,
+} from '../types/models';
 
 export interface GeneratedStrategyPayload {
   title: string;
@@ -35,6 +41,12 @@ export interface ProspectDiscoveryResponse {
     candidatesChecked: number;
     liveVerifiedCount: number;
     accurateMatchCount: number;
+    auditedCount?: number;
+    auditStatus?: 'completed' | 'skipped_timeout' | 'failed';
+    searchGroundingUsed?: boolean;
+    searchGroundingDegraded?: boolean;
+    usedUngroundedFallback?: boolean;
+    modelFallback?: boolean;
   };
 }
 
@@ -172,9 +184,12 @@ export async function scoreLeadWithAI(input: {
 
 export interface ProspectContactLookup {
   contactName: string;
+  contactNameVerified?: boolean;
   jobTitle: string;
   businessEmail: string;
   emailReliability: 'personal' | 'business_desk' | 'not_listed';
+  emailSource?: FieldSource;
+  emailMxStatus?: EmailMxStatus;
   linkedInUrl: string;
   companyLinkedInUrl?: string;
   linkedInPeopleUrl: string;
@@ -185,8 +200,11 @@ export interface ProspectContactLookup {
   telegramHandle: string;
   contactPageUrl: string;
   phone: string;
+  phoneVerified?: boolean;
   webSearchUrl: string;
-  lookupStatus: 'found_on_website' | 'partial_website' | 'not_listed';
+  lookupStatus: 'found_on_website' | 'found_public_sources' | 'partial_website' | 'not_listed';
+  sourcesChecked?: string[];
+  modelFallback?: boolean;
   summary: string;
   linkedInPeopleSearch: string;
 }
@@ -244,10 +262,13 @@ export interface IcpRecommendation {
 export interface RecommendIcpResponse {
   businessSummary: string;
   recommendedIcps: IcpRecommendation[];
+  siteCrawlStatus?: 'ok' | 'failed' | 'skipped';
+  siteCrawlNote?: string;
+  modelFallback?: boolean;
 }
 
 export async function recommendIcpFromBusiness(input: {
-  businessDescription: string;
+  businessDescription?: string;
   offerAndPricing?: string;
   businessWebsite?: string;
   preferredLocations?: string;

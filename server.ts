@@ -226,7 +226,7 @@ function isQuota429Error(err: unknown): boolean {
   return raw.includes('429') || raw.includes('resource_exhausted') || raw.includes('quota');
 }
 
-async function generateContentWithRetry(
+async function generateContentWithMeta(
   ai: GoogleGenAI,
   params: Parameters<GoogleGenAI['models']['generateContent']>[0],
   options?: {
@@ -268,16 +268,22 @@ async function generateContentWithRetry(
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           };
 
+    const chosenModel = modelSequence[attempt];
     try {
-      return await withPromiseTimeout(
+      const response = await withPromiseTimeout(
         ai.models.generateContent({
           ...params,
-          model: modelSequence[attempt],
+          model: chosenModel,
           config: configWithThinking,
         }),
         attemptTimeout,
-        `Model ${modelSequence[attempt]}`
+        `Model ${chosenModel}`
       );
+      return {
+        response,
+        modelUsed: chosenModel,
+        usedFallback: chosenModel !== requestedModel,
+      };
     } catch (err) {
       lastErr = err;
       if (options?.skipRetryOn429 && isQuota429Error(err)) {
@@ -295,6 +301,20 @@ async function generateContentWithRetry(
     }
   }
   throw lastErr;
+}
+
+async function generateContentWithRetry(
+  ai: GoogleGenAI,
+  params: Parameters<GoogleGenAI['models']['generateContent']>[0],
+  options?: {
+    perAttemptTimeoutMs?: number;
+    totalBudgetMs?: number;
+    disableLowThinking?: boolean;
+    skipRetryOn429?: boolean;
+  }
+) {
+  const { response } = await generateContentWithMeta(ai, params, options);
+  return response;
 }
 
 function parseGeminiError(err: unknown): { status: number; message: string } {
@@ -504,45 +524,64 @@ async function createServer(): Promise<void> {
       let businessDescription = asBoundedStr(body.businessDescription, 3000);
       const businessWebsite = asBoundedStr(body.businessWebsite, 300);
 
-      if (!businessWebsite) {
+      if (!businessWebsite && !businessDescription) {
         res.status(400).json({
-          error: 'Please enter your website URL so we can analyze your business and find your potential targets or ICP.',
+          error: 'Please enter your website URL or describe your business to find potential targets or ICPs.',
         });
         return;
       }
 
-      // Crawl website to auto-extract business offering / product description if description is short or missing
+      // Crawl website if URL provided to auto-extract business offering / product description
       let crawledContext = '';
-      const safeWebParsed = await parsePublicUrl(businessWebsite);
-      if (safeWebParsed) {
-        const crawled = await fetchSafeHtml(safeWebParsed.toString(), 5000);
-        if (crawled) {
-          const titleMatch = crawled.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-          const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, ' ').trim() : '';
-          const metaMatch =
-            crawled.html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([\s\S]*?)["']/i) ??
-            crawled.html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+name=["']description["']/i) ??
-            crawled.html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([\s\S]*?)["']/i);
-          const metaDesc = (metaMatch?.[1] ?? '').replace(/\s+/g, ' ').trim();
-          const plainBody = crawled.html
-            .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-            .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-            .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .slice(0, 3500);
+      let siteCrawlStatus: 'ok' | 'failed' | 'skipped' = businessWebsite ? 'failed' : 'skipped';
+      let siteCrawlNote = '';
+      if (businessWebsite) {
+        const safeWebParsed = await parsePublicUrl(businessWebsite);
+        if (!safeWebParsed) {
+          siteCrawlNote = 'The website URL could not be validated or reached publicly.';
+        } else {
+          const crawled = await fetchSafeHtml(safeWebParsed.toString(), 5000);
+          if (crawled) {
+            const titleMatch = crawled.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+            const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, ' ').trim() : '';
+            const metaMatch =
+              crawled.html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([\s\S]*?)["']/i) ??
+              crawled.html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+name=["']description["']/i) ??
+              crawled.html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([\s\S]*?)["']/i);
+            const metaDesc = (metaMatch?.[1] ?? '').replace(/\s+/g, ' ').trim();
+            const plainBody = crawled.html
+              .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+              .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+              .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 3500);
 
-          crawledContext = `Website Title: ${title}\nMeta Description: ${metaDesc}\nPage Text Excerpt: ${plainBody}`;
+            if (plainBody.length >= 60 || metaDesc.length >= 20 || title.length >= 6) {
+              crawledContext = `Website Title: ${title}\nMeta Description: ${metaDesc}\nPage Text Excerpt: ${plainBody}`;
+              siteCrawlStatus = 'ok';
+            } else {
+              siteCrawlNote =
+                'The website returned minimal readable text (it may use JavaScript rendering or bot protection). Add a short business description for sharper ICPs.';
+            }
+          } else {
+            siteCrawlNote =
+              'Could not read the live website (it may block automated requests or timed out). Recommendations were estimated from your inputs.';
+          }
         }
       }
 
-      if (!businessDescription && crawledContext) {
-        businessDescription = `Website URL: ${businessWebsite}\n${crawledContext}`;
-      } else if (!businessDescription) {
-        businessDescription = `Website URL: ${businessWebsite} (Live crawling unreached; analyze based on domain and typical offerings for this business).`;
-      } else if (crawledContext) {
-        businessDescription = `${businessDescription}\n\nLive Crawled Website Data (${businessWebsite}):\n${crawledContext}`;
+      if (businessWebsite && crawledContext) {
+        businessDescription = businessDescription
+          ? `Business Description: ${businessDescription}\n\nWebsite URL: ${businessWebsite}\nLive Crawled Website Data:\n${crawledContext}`
+          : `Website URL: ${businessWebsite}\n${crawledContext}`;
+      } else if (businessWebsite) {
+        businessDescription = businessDescription
+          ? `Business Description: ${businessDescription}\nWebsite URL: ${businessWebsite} (Note: live site could not be crawled; rely strictly on the user's description and clearly stay conservative.)`
+          : `Website URL: ${businessWebsite} (WARNING: Live crawling failed; infer cautiously from domain name only and keep fit scores conservative.)`;
+      } else {
+        businessDescription = `Business Description: ${businessDescription}`;
       }
 
       const ai = getGeminiClient();
@@ -563,7 +602,7 @@ async function createServer(): Promise<void> {
         `Business Description & Website Data: ${businessDescription}`,
       ].join('\n');
 
-      const response = await generateContentWithRetry(ai, {
+      const { response, usedFallback: icpModelFallback } = await generateContentWithMeta(ai, {
         model: GEMINI_MODEL,
         contents: prompt,
         config: {
@@ -735,6 +774,9 @@ async function createServer(): Promise<void> {
       res.json({
         businessSummary: asBoundedStr(parsed.businessSummary, 600),
         recommendedIcps,
+        siteCrawlStatus,
+        siteCrawlNote: siteCrawlNote || undefined,
+        modelFallback: icpModelFallback,
       });
     } catch (err) {
       const { status, message } = parseGeminiError(err);
@@ -1009,11 +1051,124 @@ async function createServer(): Promise<void> {
     }
   };
 
+  const MULTI_PART_PUBLIC_SUFFIXES = new Set([
+    'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk', 'ltd.uk', 'plc.uk', 'net.uk',
+    'com.au', 'net.au', 'org.au', 'edu.au', 'gov.au', 'id.au', 'asn.au',
+    'co.nz', 'net.nz', 'org.nz', 'govt.nz', 'ac.nz',
+    'co.jp', 'ne.jp', 'or.jp', 'ac.jp', 'go.jp',
+    'co.in', 'net.in', 'org.in', 'gen.in', 'firm.in', 'ind.in', 'ac.in',
+    'com.br', 'net.br', 'org.br', 'gov.br',
+    'com.mx', 'org.mx', 'gob.mx', 'net.mx',
+    'com.ar', 'net.ar', 'org.ar',
+    'co.za', 'org.za', 'net.za', 'gov.za',
+    'com.sg', 'net.sg', 'org.sg', 'edu.sg',
+    'com.hk', 'org.hk', 'net.hk', 'edu.hk',
+    'co.kr', 'or.kr', 'ne.kr', 'go.kr',
+    'com.tr', 'org.tr', 'net.tr',
+    'com.cn', 'net.cn', 'org.cn', 'gov.cn',
+    'com.tw', 'org.tw', 'net.tw',
+    'co.il', 'org.il', 'net.il',
+    'co.id', 'or.id', 'web.id',
+    'com.ph', 'org.ph', 'com.my', 'org.my', 'com.vn', 'com.eg', 'com.sa', 'co.ae',
+    'com.ua', 'com.pl', 'com.pt', 'com.es', 'co.th', 'com.co', 'com.pe', 'com.cl',
+    'eu.com', 'uk.com', 'us.com', 'de.com', 'in.net',
+  ]);
+
   const getRootDomain = (host: string): string => {
-    const clean = host.toLowerCase().replace(/^www\./, '');
-    const parts = clean.split('.');
-    if (parts.length <= 2) return clean;
-    return parts.slice(-2).join('.');
+    const clean = host.trim().toLowerCase().replace(/^www\./, '').replace(/\.+$/, '');
+    const parts = clean.split('.').filter(Boolean);
+    if (parts.length <= 2) return parts.join('.');
+    const lastTwo = parts.slice(-2).join('.');
+    if (MULTI_PART_PUBLIC_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+      return parts.slice(-3).join('.');
+    }
+    return lastTwo;
+  };
+
+  const mxCache = new Map<string, { status: 'valid' | 'no_mx' | 'unknown'; expiresAt: number }>();
+
+  const verifyEmailMx = async (
+    email: string
+  ): Promise<'valid' | 'no_mx' | 'unknown' | 'not_checked'> => {
+    const clean = email.trim().toLowerCase();
+    const atIdx = clean.lastIndexOf('@');
+    if (atIdx <= 0) return 'not_checked';
+    const domain = clean.slice(atIdx + 1).replace(/\.+$/, '');
+    if (!domain || !domain.includes('.')) return 'no_mx';
+
+    const cached = mxCache.get(domain);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.status;
+    }
+
+    let status: 'valid' | 'no_mx' | 'unknown' = 'unknown';
+    try {
+      const mxRecords = await withPromiseTimeout(dns.resolveMx(domain), 2000, 'MX lookup');
+      const activeMx = mxRecords.filter((r) => Boolean(r.exchange && r.exchange.trim() !== ''));
+      if (activeMx.length > 0) {
+        status = 'valid';
+      } else {
+        status = 'no_mx';
+      }
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'ENOTFOUND' || code === 'NXDOMAIN') {
+        status = 'no_mx';
+      } else if (code === 'ENODATA') {
+        // RFC 5321 fallback: check A record if no MX record exists
+        try {
+          const ipv4 = await withPromiseTimeout(dns.resolve4(domain), 1500, 'A lookup');
+          status = ipv4.length > 0 ? 'valid' : 'no_mx';
+        } catch (aErr) {
+          const aCode = (aErr as { code?: string })?.code ?? '';
+          status = aCode === 'ENOTFOUND' || aCode === 'ENODATA' ? 'no_mx' : 'unknown';
+        }
+      } else {
+        status = 'unknown';
+      }
+    }
+
+    if (mxCache.size > 500) {
+      const firstKey = mxCache.keys().next().value;
+      if (firstKey) mxCache.delete(firstKey);
+    }
+    mxCache.set(domain, { status, expiresAt: Date.now() + 15 * 60 * 1000 });
+    return status;
+  };
+
+  const verifyFullNameInText = (fullName: string, corpus: string): boolean => {
+    const clean = fullName
+      .replace(/\b(mr|mrs|ms|mx|dr|prof|ceo|cto|cmo|cfo|coo|founder|co-founder)\.?/gi, ' ')
+      .trim();
+    const tokens = clean
+      .toLowerCase()
+      .split(/[^a-zÀ-ÿ0-9'-]+/i)
+      .map((t) => t.replace(/^['-]+|['-]+$/g, ''))
+      .filter((t) => t.length >= 2);
+    if (tokens.length === 0) return false;
+    const hay = corpus.toLowerCase();
+    const hasWord = (tok: string): boolean => {
+      const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-zÀ-ÿ0-9])${esc}(?:$|[^a-zÀ-ÿ0-9])`, 'i').test(hay);
+    };
+    if (tokens.length === 1) {
+      return tokens[0].length >= 4 && hasWord(tokens[0]);
+    }
+    return hasWord(tokens[0]) && hasWord(tokens[tokens.length - 1]);
+  };
+
+  const verifyPhoneInText = (phone: string, corpus: string): boolean => {
+    const targetDigits = phone.replace(/[^\d]/g, '');
+    if (targetDigits.length < 7 || targetDigits.length > 15) return false;
+    const candidates = corpus.match(/[+]?[\d][\d\s().\-]{5,22}[\d]/g) ?? [];
+    for (const raw of candidates) {
+      const d = raw.replace(/[^\d]/g, '');
+      if (d === targetDigits) return true;
+      if (targetDigits.length >= 10 && d.length >= 10 && d.slice(-10) === targetDigits.slice(-10)) {
+        return true;
+      }
+    }
+    return false;
   };
 
   const EXCLUDED_SUPPORT_LOCAL_PARTS = new Set([
@@ -1022,12 +1177,23 @@ async function createServer(): Promise<void> {
     'care', 'service', 'services', 'ticket', 'tickets', 'helpdesk', 'techsupport',
     'noreply', 'no-reply', 'donotreply', 'do-not-reply', 'mailer-daemon',
     'postmaster', 'webmaster', 'hostmaster', 'abuse', 'dmca', 'copyright',
-    'vuln', 'bugbounty', 'billing', 'accounts', 'accounting', 'invoices',
-    'feedback', 'unsubscribe', 'notifications', 'alerts', 'automated', 'bot',
-    'system', 'test', 'example', 'orders', 'returns', 'shipping', 'status',
-    'admissions', 'appointments', 'info', 'general', 'enquiries', 'inquiries',
-    'admin', 'administrator', 'reception', 'mail', 'email', 'you', 'yourname',
-    'user', 'name', 'johndoe', 'janedoe', 'newsletter', 'concierge',
+    'vuln', 'bugbounty', 'billing', 'accounts', 'accounting', 'invoice', 'invoices',
+    'feedback', 'unsubscribe', 'notifications', 'notification', 'alerts', 'alert',
+    'automated', 'bot', 'system', 'test', 'example', 'order', 'orders', 'returns',
+    'refund', 'refunds', 'shipping', 'delivery', 'status', 'admissions', 'appointments',
+    'reservation', 'reservations', 'info', 'general', 'enquiry', 'enquiries',
+    'inquiry', 'inquiries', 'admin', 'administrator', 'reception', 'frontdesk',
+    'mail', 'email', 'you', 'yourname', 'user', 'name', 'johndoe', 'janedoe',
+    'newsletter', 'concierge', 'root', 'bounce', 'daemon', 'errors', 'error',
+    'spam', 'security-alerts', 'devnull', 'null', 'undisclosed',
+  ]);
+
+  const THIRD_PARTY_VENDOR_DOMAINS = new Set([
+    'shopify.com', 'squarespace.com', 'wordpress.org', 'wordpress.com', 'wix.com',
+    'godaddy.com', 'cloudflare.com', 'hubspot.com', 'mailchimp.com', 'klaviyo.com',
+    'stripe.com', 'intercom.io', 'zendesk.com', 'freshdesk.com', 'gravatar.com',
+    'amazonaws.com', 'googleapis.com', 'schema.org', 'w3.org', 'placeholder.com',
+    'webflow.com', 'shopifypreview.com', 'myshopify.com', 'typeform.com',
   ]);
 
   const ROLE_COMPANY_LOCAL_PARTS = new Map<string, number>([
@@ -1042,23 +1208,25 @@ async function createServer(): Promise<void> {
     ['investors', 42], ['investor', 42], ['finance', 34], ['procurement', 38],
     ['merchants', 50], ['merchant', 50], ['wholesale', 48], ['vendors', 46],
     ['vendor', 46], ['retail', 42], ['stores', 40], ['store', 38], ['shop', 34],
+    ['studio', 32], ['design', 30], ['dev', 28], ['engineering', 28], ['ops', 30],
     ['collab', 50], ['collabs', 50], ['sponsors', 50], ['sponsorship', 50],
     ['sponsorships', 50], ['booking', 48], ['bookings', 48], ['creator', 48],
     ['creators', 48], ['mgmt', 48], ['agency', 46], ['brand', 44], ['editorial', 36],
     ['marketing', 34], ['press', 32], ['media', 32], ['pr', 32],
     ['team', 30], ['hello', 28], ['contact', 26], ['contactus', 26],
     ['office', 22], ['community', 24], ['events', 22], ['hi', 20], ['hey', 20],
-    ['legal', 26], ['privacy', 24], ['dpo', 24], ['compliance', 24],
+    ['legal', 26], ['privacy', 24], ['gdpr', 24], ['dpo', 24], ['compliance', 24],
     ['security', 24], ['infosec', 24], ['hr', 20], ['talent', 40],
     ['careers', 18], ['jobs', 18], ['recruiting', 18], ['recruitment', 18],
   ]);
 
-  const isNoiseEmail = (em: string): boolean => {
+  const isNoiseEmail = (em: string, companyRootDomain = ''): boolean => {
     const lower = em.trim().toLowerCase();
     if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(lower)) return true;
     const [local, domain] = lower.split('@');
     if (!local || !domain || local.length > 48) return true;
-    if (/\.(png|jpe?g|gif|svg|webp|css|js|ico|woff2?)$/i.test(lower)) return true;
+    if (/\.(png|jpe?g|gif|svg|webp|css|js|ico|woff2?|ttf|map)$/i.test(lower)) return true;
+    const emailRoot = getRootDomain(domain);
     if (
       domain.includes('example.') ||
       domain.includes('sentry.io') ||
@@ -1069,7 +1237,10 @@ async function createServer(): Promise<void> {
       domain === 'email.com' ||
       domain === 'yourcompany.com' ||
       domain === 'acme.com' ||
-      domain === 'test.com'
+      domain === 'test.com' ||
+      (companyRootDomain &&
+        emailRoot !== companyRootDomain &&
+        THIRD_PARTY_VENDOR_DOMAINS.has(emailRoot))
     ) {
       return true;
     }
@@ -1079,29 +1250,48 @@ async function createServer(): Promise<void> {
 
   const classifyEmail = (
     em: string,
-    _companyRootDomain: string
+    _companyRootDomain: string,
+    knownPersonTokens: Set<string> = new Set(),
+    isAuthorProfile = false
   ): 'personal' | 'business_desk' | 'excluded_generic' => {
     const lower = em.trim().toLowerCase();
     const [rawLocal = ''] = lower.split('@');
     const baseLocal = rawLocal.split('+')[0];
     if (
       EXCLUDED_SUPPORT_LOCAL_PARTS.has(baseLocal) ||
-      /^(support|help|noreply|no-reply|donotreply|billing|abuse|orders|returns|shipping)[._-]/.test(
+      /^(support|help|noreply|no-reply|donotreply|billing|abuse|order|orders|returns|refunds|shipping|delivery|admin|webmaster|postmaster|newsletter)[._-]?[0-9]*$/.test(
         baseLocal
       ) ||
-      /(support|helpdesk|noreply|donotreply|billing|inquir|feedback)$/.test(baseLocal)
+      /(support|helpdesk|noreply|donotreply|billing|inquir|enquir|feedback|unsubscribe)$/.test(
+        baseLocal
+      )
     ) {
       return 'excluded_generic';
     }
+    const strippedDigits = baseLocal.replace(/[0-9]+$/, '');
     if (
       ROLE_COMPANY_LOCAL_PARTS.has(baseLocal) ||
-      /^(ceo|founder|founders|partnerships|partner|bd|bizdev|sales|enterprise|growth|business|merchants|merchant|wholesale|vendors|vendor|collab|collabs|sponsors|sponsorship|sponsorships|booking|bookings|creator|creators|mgmt|agency|brand|editorial|talent|press|media|legal|privacy|security|careers|jobs|hr|team|hello|contact)[._-]/.test(
+      ROLE_COMPANY_LOCAL_PARTS.has(strippedDigits) ||
+      /^(ceo|founder|founders|partnerships|partner|bd|bizdev|sales|enterprise|growth|business|merchants|merchant|wholesale|vendors|vendor|collab|collabs|sponsors|sponsorship|sponsorships|booking|bookings|creator|creators|mgmt|agency|brand|editorial|talent|press|media|legal|privacy|gdpr|security|careers|jobs|hr|team|hello|contact|office|studio|shop|store|marketing|dev|ops)[._-]/.test(
         baseLocal
       )
     ) {
       return 'business_desk';
     }
-    return 'personal';
+    // Conservative personal classification: only label as personal when pattern or provenance supports it
+    if (isAuthorProfile) {
+      return 'personal';
+    }
+    if (/^[a-z]{2,20}[._-][a-z]{2,20}$/.test(baseLocal)) {
+      return 'personal';
+    }
+    if (knownPersonTokens.size > 0) {
+      const localTokens = baseLocal.split(/[._-]/).filter((t) => t.length >= 2);
+      if (localTokens.some((t) => knownPersonTokens.has(t))) {
+        return 'personal';
+      }
+    }
+    return 'business_desk';
   };
 
   const scoreEmailForDomain = (em: string, companyRootDomain: string): number => {
@@ -1301,10 +1491,11 @@ async function createServer(): Promise<void> {
     const mailtoRegex = /(?:href=["']mailto:|mailto%3A)([^"'?#\s>&]+)/gi;
     while ((m = mailtoRegex.exec(html)) !== null) {
       const em = decodeURIComponent(m[1]).trim().toLowerCase();
-      if (!isNoiseEmail(em)) emails.add(em);
+      if (!isNoiseEmail(em, companyRootDomain)) emails.add(em);
     }
 
     const normalizedForScan = html
+      .replace(/<!--[\s\S]*?-->/g, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
       .replace(/\\u002f/gi, '/')
@@ -1312,8 +1503,10 @@ async function createServer(): Promise<void> {
       .replace(/\\u0040|&#64;|&#x40;/gi, '@')
       .replace(/&#46;|&#x2e;/gi, '.');
 
+    // Strip scripts and noscript before running email regex so plugin/theme author emails inside JS code are ignored
     const plainText = normalizedForScan
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&nbsp;|&#160;/gi, ' ')
       .replace(/&amp;/gi, '&')
@@ -1323,16 +1516,12 @@ async function createServer(): Promise<void> {
     const emailRegex = /\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
     while ((m = emailRegex.exec(plainText)) !== null) {
       const em = m[1].toLowerCase();
-      if (!isNoiseEmail(em)) emails.add(em);
-    }
-    while ((m = emailRegex.exec(normalizedForScan)) !== null) {
-      const em = m[1].toLowerCase();
-      if (!isNoiseEmail(em)) emails.add(em);
+      if (!isNoiseEmail(em, companyRootDomain)) emails.add(em);
     }
     const atWordRegex = /\b([a-zA-Z0-9._%+-]+)\s*(?:\[at\]|\(at\))\s*([a-zA-Z0-9.-]+)\s*(?:\.|\[dot\]|\(dot\))\s*([a-zA-Z]{2,})\b/gi;
     while ((m = atWordRegex.exec(plainText)) !== null) {
       const em = `${m[1]}@${m[2]}.${m[3]}`.toLowerCase();
-      if (!isNoiseEmail(em)) emails.add(em);
+      if (!isNoiseEmail(em, companyRootDomain)) emails.add(em);
     }
 
     const liRawRegex = /https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|company)\/[a-zA-Z0-9._%\-]+/gi;
@@ -1426,12 +1615,20 @@ async function createServer(): Promise<void> {
       const exact = suggestions.find(
         (s) => s.domain && (s.name ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') === normTarget
       );
-      const prefix = suggestions.find((s) => {
+      const strictPrefix = suggestions.find((s) => {
         if (!s.domain || !s.name) return false;
         const n = s.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return n.startsWith(normTarget) || normTarget.startsWith(n);
+        const shorter = Math.min(n.length, normTarget.length);
+        if (shorter < 5) return false;
+        const domLabel = getRootDomain(s.domain).split('.')[0]?.replace(/[^a-z0-9]/g, '') ?? '';
+        const wordMatch =
+          s.name.toLowerCase().split(/[^a-z0-9]+/)[0] === clean.toLowerCase().split(/[^a-z0-9]+/)[0];
+        return (
+          (n.startsWith(normTarget) || normTarget.startsWith(n)) &&
+          (domLabel === normTarget || wordMatch)
+        );
       });
-      const matched = exact ?? prefix;
+      const matched = exact ?? strictPrefix;
       if (!matched?.domain) return null;
       return await parsePublicUrl(`https://${matched.domain}`);
     } catch {
@@ -1798,11 +1995,16 @@ async function createServer(): Promise<void> {
 
       let groundedRawText = '';
       let primaryError: unknown = null;
+      let searchGroundingUsed = false;
+      let searchGroundingDegraded = false;
+      let usedUngroundedFallback = false;
+      let discoverModelFallback = false;
 
       if (Date.now() >= searchGroundingBlockedUntilMs) {
         try {
           const grounded = await runGroundedPass(basePrompt, 20000);
           groundedRawText = grounded.rawText;
+          searchGroundingUsed = true;
           passResult = {
             prospects: grounded.prospects,
             searchQueries: grounded.searchQueries,
@@ -1810,10 +2012,13 @@ async function createServer(): Promise<void> {
           };
         } catch (err) {
           primaryError = err;
+          searchGroundingDegraded = true;
           if (isQuota429Error(err)) {
-            searchGroundingBlockedUntilMs = Date.now() + 10 * 60 * 1000;
+            searchGroundingBlockedUntilMs = Date.now() + 90 * 1000;
           }
         }
+      } else {
+        searchGroundingDegraded = true;
       }
 
       const elapsedAfterPass1 = Date.now() - routeStartedAt;
@@ -1830,6 +2035,7 @@ async function createServer(): Promise<void> {
             Math.max(15000, 38000 - elapsedAfterPass1)
           );
           if (fallbackStructured.prospects.length > 0) {
+            usedUngroundedFallback = true;
             passResult = {
               prospects: [...passResult.prospects, ...fallbackStructured.prospects],
               searchQueries:
@@ -1846,6 +2052,10 @@ async function createServer(): Promise<void> {
           }
         }
       }
+
+      const groundedUrlSet = new Set(
+        passResult.groundedSources.map((s) => s.uri.toLowerCase().replace(/\/+$/, ''))
+      );
 
       if (passResult.prospects.length === 0 && primaryError) {
         throw primaryError;
@@ -1990,19 +2200,32 @@ async function createServer(): Promise<void> {
           ) ||
           (plainBody.length < 70 && !metaDescription && (!title || title.length < 4));
 
-        // Ensure resolved page actually resembles the brand if name is meaningful
+        // Ensure resolved page actually resembles the brand using meaningful non-generic tokens
+        const GENERIC_BRAND_WORDS = new Set([
+          'inc', 'llc', 'ltd', 'corp', 'co', 'company', 'group', 'brand', 'brands',
+          'studio', 'studios', 'labs', 'lab', 'official', 'solutions', 'solution',
+          'services', 'service', 'digital', 'global', 'agency', 'media', 'creative',
+          'design', 'tech', 'technology', 'technologies', 'systems', 'consulting',
+          'consultants', 'partners', 'partner', 'capital', 'ventures', 'holdings',
+          'international', 'store', 'shop', 'online', 'market', 'marketplace', 'club',
+          'collective', 'team', 'app', 'software', 'cloud', 'network', 'world', 'pro',
+          'plus', 'the', 'and', 'for', 'with',
+        ]);
         const brandTokens = companyName
           .toLowerCase()
-          .replace(/\b(inc|llc|ltd|corp|co|company|group|brand|studio|labs|official)\b/g, ' ')
           .split(/[^a-z0-9]+/)
-          .filter((t) => t.length >= 3);
+          .filter((t) => t.length >= 3 && !GENERIC_BRAND_WORDS.has(t));
         const hostNorm = finalHost.replace(/^www\./, '').replace(/[^a-z0-9]/g, '');
         const brandSlug = brandTokens.join('');
         const textCheckCorpus = `${hostNorm} ${title} ${metaDescription}`.toLowerCase();
         const brandCoherent =
           brandTokens.length === 0 ||
-          (brandSlug.length >= 3 && hostNorm.includes(brandSlug.slice(0, 5))) ||
-          brandTokens.some((tok) => textCheckCorpus.includes(tok));
+          (brandSlug.length >= 4 && hostNorm.includes(brandSlug.slice(0, Math.min(6, brandSlug.length)))) ||
+          brandTokens.some((tok) => {
+            if (hostNorm.includes(tok)) return true;
+            const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return new RegExp(`\\b${esc}\\b`, 'i').test(textCheckCorpus);
+          });
 
         const isAlive = !isParkedOrForSale && !isDeadStorefront && !isErrorOrChallengePage && brandCoherent;
 
@@ -2137,10 +2360,17 @@ async function createServer(): Promise<void> {
 
         let website = '';
         let websiteVerified = false;
-        let businessEmail = p.businessEmail;
-        let linkedInUrl = p.linkedInUrl;
-        let instagramUrl = p.instagramUrl;
-        let tiktokUrl = p.tiktokUrl;
+        // STRICT PROVENANCE: never carry over unverified LLM-supplied email/LinkedIn/socials blindly
+        let businessEmail = '';
+        let emailSource: 'live_site' | 'none' = 'none';
+        let emailReliability: 'personal' | 'business_desk' | 'not_listed' = 'not_listed';
+        let linkedInUrl = '';
+        let linkedInSource: 'live_site' | 'search_grounding' | 'none' = 'none';
+        let instagramUrl = '';
+        let tiktokUrl = '';
+        let socialVerified = false;
+        let contactName = '';
+        let contactNameVerified = false;
         let contactPageUrl = '';
         const fetchedHtmlChunks: string[] = [];
         const discoveredSiteLinks: string[] = [];
@@ -2148,6 +2378,7 @@ async function createServer(): Promise<void> {
         let metaDescription = '';
         let bodySnippet = '';
         let jsonLdNotes: string[] = [];
+        let verifiedRootDomain = '';
 
         if (candidateUrl && !isDedicatedChannelHostUrl(candidateUrl.toString())) {
           let activeHomePage = prefetchedHome ?? (await fetchSafeHtml(candidateUrl.toString(), 3200));
@@ -2184,30 +2415,45 @@ async function createServer(): Promise<void> {
             fetchedHtmlChunks.push(activeHomePage.html);
 
             const rootDomain = getRootDomain(finalOriginUrl.hostname);
+            verifiedRootDomain = rootDomain;
             const ext = extractFromHtml(activeHomePage.html, finalOriginUrl.origin, rootDomain);
             discoveredSiteLinks.push(...ext.contactLinks, ...ext.teamLinks);
             jsonLdNotes = ext.jsonLdNotes.slice(0, 6);
 
-            const pickBestEmail = (emails: string[]): string => {
+            const pickBestEmail = (emails: string[]): { email: string; tier: 'personal' | 'business_desk' } | null => {
               const valid = emails.filter((em) => classifyEmail(em, rootDomain) !== 'excluded_generic');
-              if (valid.length === 0) return '';
+              if (valid.length === 0) return null;
               const personal = valid
                 .filter((em) => classifyEmail(em, rootDomain) === 'personal')
                 .sort((a, b) => scoreEmailForDomain(b, rootDomain) - scoreEmailForDomain(a, rootDomain));
-              if (personal[0]) return personal[0];
+              if (personal[0]) return { email: personal[0], tier: 'personal' };
               const desk = valid
                 .filter((em) => classifyEmail(em, rootDomain) === 'business_desk')
                 .sort((a, b) => scoreEmailForDomain(b, rootDomain) - scoreEmailForDomain(a, rootDomain));
-              return desk[0] ?? '';
+              return desk[0] ? { email: desk[0], tier: 'business_desk' } : null;
             };
 
             const homeBestEmail = pickBestEmail(ext.emails);
-            if (homeBestEmail) businessEmail = homeBestEmail;
-            if (!linkedInUrl || !normalizePersonalLinkedIn(linkedInUrl)) {
-              linkedInUrl = ext.personalLinkedIn[0] || ext.companyLinkedIn[0] || linkedInUrl;
+            if (homeBestEmail) {
+              businessEmail = homeBestEmail.email;
+              emailSource = 'live_site';
+              emailReliability = homeBestEmail.tier;
             }
-            if (!instagramUrl && ext.instagramUrls[0]) instagramUrl = ext.instagramUrls[0];
-            if (!tiktokUrl && ext.tiktokUrls[0]) tiktokUrl = ext.tiktokUrls[0];
+            if (ext.personalLinkedIn[0]) {
+              linkedInUrl = ext.personalLinkedIn[0];
+              linkedInSource = 'live_site';
+            } else if (ext.companyLinkedIn[0]) {
+              linkedInUrl = ext.companyLinkedIn[0];
+              linkedInSource = 'live_site';
+            }
+            if (ext.instagramUrls[0]) {
+              instagramUrl = ext.instagramUrls[0];
+              socialVerified = true;
+            }
+            if (ext.tiktokUrls[0]) {
+              tiktokUrl = ext.tiktokUrls[0];
+              socialVerified = true;
+            }
             if (ext.contactLinks[0]) contactPageUrl = ext.contactLinks[0];
 
             // Also scan contact/team page or original suggested subpage to collect emails & signals
@@ -2227,29 +2473,79 @@ async function createServer(): Promise<void> {
                 const subExt = extractFromHtml(subPage.html, finalOriginUrl.origin, rootDomain);
                 discoveredSiteLinks.push(...subExt.contactLinks, ...subExt.teamLinks);
                 jsonLdNotes = [...jsonLdNotes, ...subExt.jsonLdNotes].slice(0, 8);
+                if (subExt.plainText) {
+                  bodySnippet = `${bodySnippet} ${subExt.plainText.slice(0, 600)}`.slice(0, 1800);
+                }
                 if (!businessEmail) {
                   const subBest = pickBestEmail(subExt.emails);
-                  if (subBest) businessEmail = subBest;
+                  if (subBest) {
+                    businessEmail = subBest.email;
+                    emailSource = 'live_site';
+                    emailReliability = subBest.tier;
+                  }
                 }
                 if (!linkedInUrl || !normalizePersonalLinkedIn(linkedInUrl)) {
-                  linkedInUrl = subExt.personalLinkedIn[0] || subExt.companyLinkedIn[0] || linkedInUrl;
+                  if (subExt.personalLinkedIn[0]) {
+                    linkedInUrl = subExt.personalLinkedIn[0];
+                    linkedInSource = 'live_site';
+                  } else if (!linkedInUrl && subExt.companyLinkedIn[0]) {
+                    linkedInUrl = subExt.companyLinkedIn[0];
+                    linkedInSource = 'live_site';
+                  }
                 }
-                if (!instagramUrl && subExt.instagramUrls[0]) instagramUrl = subExt.instagramUrls[0];
-                if (!tiktokUrl && subExt.tiktokUrls[0]) tiktokUrl = subExt.tiktokUrls[0];
+                if (!instagramUrl && subExt.instagramUrls[0]) {
+                  instagramUrl = subExt.instagramUrls[0];
+                  socialVerified = true;
+                }
+                if (!tiktokUrl && subExt.tiktokUrls[0]) {
+                  tiktokUrl = subExt.tiktokUrls[0];
+                  socialVerified = true;
+                }
               }
             }
+
+            // Only keep LLM-suggested contactName if FULL name appears in live evidence
+            const evidenceBlob = `${pageTitle} ${metaDescription} ${bodySnippet} ${jsonLdNotes.join(' ')}`;
+            if (p.contactName && verifyFullNameInText(p.contactName, evidenceBlob)) {
+              contactName = p.contactName;
+              contactNameVerified = true;
+            }
+          }
+        }
+
+        // For creator-only searches without a live website, allow social links ONLY if observed in live Google Search grounding URLs
+        if (isCreatorOnlyQuery && !websiteVerified) {
+          const matchesGrounding = (u: string) =>
+            Boolean(u) && groundedUrlSet.has(u.toLowerCase().replace(/\/+$/, ''));
+          if (!instagramUrl && matchesGrounding(p.instagramUrl)) {
+            instagramUrl = p.instagramUrl;
+          }
+          if (!tiktokUrl && matchesGrounding(p.tiktokUrl)) {
+            tiktokUrl = p.tiktokUrl;
+          }
+          if (!linkedInUrl && matchesGrounding(p.linkedInUrl)) {
+            linkedInUrl = p.linkedInUrl;
+            linkedInSource = 'search_grounding';
           }
         }
 
         // Strict verification gate:
         // Company/Merchant targets MUST have a live, non-parked, verified website (websiteVerified === true).
-        // Creator-only targets may pass with a verified website OR verified social channel.
+        // Creator-only targets may pass with a verified website OR grounded social channel.
         const hasVerifiedSocial = Boolean(instagramUrl || tiktokUrl || linkedInUrl);
         if (!isCreatorOnlyQuery && !websiteVerified) {
           return null;
         }
         if (isCreatorOnlyQuery && !websiteVerified && !hasVerifiedSocial) {
           return null;
+        }
+
+        const emailMxStatus = businessEmail ? await verifyEmailMx(businessEmail) : 'not_checked';
+        if (businessEmail && emailMxStatus === 'no_mx') {
+          // Drop emails whose domain has no valid MX/A record so bounces aren't handed to users
+          businessEmail = '';
+          emailSource = 'none';
+          emailReliability = 'not_listed';
         }
 
         const detected = detectStorefrontAndSignals(
@@ -2270,21 +2566,29 @@ async function createServer(): Promise<void> {
           description: p.description,
           fitReason: p.fitReason,
           suggestedTitle: p.suggestedTitle,
-          contactName: p.contactName,
+          contactName,
+          contactNameVerified,
           businessEmail,
+          emailSource,
+          emailReliability,
+          emailMxStatus: businessEmail ? emailMxStatus : 'not_checked',
           linkedInUrl,
+          linkedInSource,
           instagramUrl,
           tiktokUrl,
+          socialVerified,
           contactPageUrl,
           platform: detected.platform,
           shopifyStoreUrl: detected.shopifyStoreUrl,
           signals: detected.signals,
           fitScore: p.fitScore,
+          audited: false,
           _evidence: {
             pageTitle,
             metaDescription,
             bodySnippet: bodySnippet.slice(0, 500),
             jsonLdNotes,
+            rootDomain: verifiedRootDomain,
           },
         };
       };
@@ -2310,6 +2614,7 @@ async function createServer(): Promise<void> {
 
       // Post-fetch Evidence Verification Pass: verify live HTML title/meta/body strictly matches niche, country, and exclusions
       let finalProspects = liveVerifiedCandidates.map(({ _evidence: _, ...rest }) => rest);
+      let auditStatus: 'completed' | 'skipped_timeout' | 'failed' = 'skipped_timeout';
       const elapsedBeforeVerify = Date.now() - routeStartedAt;
 
       if (elapsedBeforeVerify < 52000 && liveVerifiedCandidates.length > 0) {
@@ -2350,51 +2655,54 @@ async function createServer(): Promise<void> {
             JSON.stringify(candidateDigest, null, 2),
           ].join('\n');
 
-          const verifyResp = await generateContentWithRetry(
-            ai,
-            {
-              model: GEMINI_MODEL,
-              contents: verifyPrompt,
-              config: {
-                systemInstruction:
-                  'You are a strict B2B Lead Verification Auditor. Reject false positives, off-niche firms, agencies posing as brands, directories, and wrong-country targets based strictly on the live homepage evidence provided.',
-                responseMimeType: 'application/json',
-                responseSchema: {
-                  type: Type.OBJECT,
-                  properties: {
-                    verifications: {
-                      type: Type.ARRAY,
-                      items: {
-                        type: Type.OBJECT,
-                        properties: {
-                          index: { type: Type.INTEGER },
-                          isAccurateMatch: { type: Type.BOOLEAN },
-                          rejectionReason: { type: Type.STRING },
-                          verifiedLocation: { type: Type.STRING },
-                          bestRoleToPitch: { type: Type.STRING },
-                          evidenceSummary: { type: Type.STRING },
-                          fitReason: { type: Type.STRING },
-                          observedContactName: { type: Type.STRING },
-                          fitScore: { type: Type.INTEGER },
+          const { response: verifyResp, usedFallback: auditFallback } =
+            await generateContentWithMeta(
+              ai,
+              {
+                model: GEMINI_MODEL,
+                contents: verifyPrompt,
+                config: {
+                  systemInstruction:
+                    'You are a strict B2B Lead Verification Auditor. Reject false positives, off-niche firms, agencies posing as brands, directories, and wrong-country targets based strictly on the live homepage evidence provided.',
+                  responseMimeType: 'application/json',
+                  responseSchema: {
+                    type: Type.OBJECT,
+                    properties: {
+                      verifications: {
+                        type: Type.ARRAY,
+                        items: {
+                          type: Type.OBJECT,
+                          properties: {
+                            index: { type: Type.INTEGER },
+                            isAccurateMatch: { type: Type.BOOLEAN },
+                            rejectionReason: { type: Type.STRING },
+                            verifiedLocation: { type: Type.STRING },
+                            bestRoleToPitch: { type: Type.STRING },
+                            evidenceSummary: { type: Type.STRING },
+                            fitReason: { type: Type.STRING },
+                            observedContactName: { type: Type.STRING },
+                            fitScore: { type: Type.INTEGER },
+                          },
+                          required: [
+                            'index',
+                            'isAccurateMatch',
+                            'verifiedLocation',
+                            'bestRoleToPitch',
+                            'evidenceSummary',
+                            'fitReason',
+                            'fitScore',
+                          ],
                         },
-                        required: [
-                          'index',
-                          'isAccurateMatch',
-                          'verifiedLocation',
-                          'bestRoleToPitch',
-                          'evidenceSummary',
-                          'fitReason',
-                          'fitScore',
-                        ],
                       },
                     },
+                    required: ['verifications'],
                   },
-                  required: ['verifications'],
                 },
               },
-            },
-            { perAttemptTimeoutMs: 16000, totalBudgetMs: Math.max(12000, 62000 - elapsedBeforeVerify) }
-          );
+              { perAttemptTimeoutMs: 16000, totalBudgetMs: Math.max(12000, 62000 - elapsedBeforeVerify) }
+            );
+
+          if (auditFallback) discoverModelFallback = true;
 
           const rawVerify = (verifyResp.text ?? '').trim();
           if (rawVerify) {
@@ -2403,6 +2711,7 @@ async function createServer(): Promise<void> {
             };
             const items = Array.isArray(parsedVerify.verifications) ? parsedVerify.verifications : [];
             if (items.length > 0) {
+              auditStatus = 'completed';
               const byIdx = new Map<number, Record<string, unknown>>();
               for (const it of items) {
                 const idxNum = Number(it.index);
@@ -2419,11 +2728,15 @@ async function createServer(): Promise<void> {
                     ? Math.max(40, Math.min(99, Math.round(rawScore)))
                     : cand.fitScore;
                   const observedName = asBoundedStr(v.observedContactName, 140);
-                  const evidenceBlob = `${cand._evidence.pageTitle} ${cand._evidence.metaDescription} ${cand._evidence.bodySnippet} ${cand._evidence.jsonLdNotes.join(' ')}`.toLowerCase();
-                  const verifiedContactName =
-                    observedName && evidenceBlob.includes(observedName.toLowerCase().split(' ')[0])
-                      ? observedName
-                      : cand.contactName;
+                  const evidenceBlob = `${cand._evidence.pageTitle} ${cand._evidence.metaDescription} ${cand._evidence.bodySnippet} ${cand._evidence.jsonLdNotes.join(' ')}`;
+                  const verifiedFull = Boolean(
+                    observedName && verifyFullNameInText(observedName, evidenceBlob)
+                  );
+                  const verifiedContactName = verifiedFull
+                    ? observedName
+                    : cand.contactNameVerified
+                      ? cand.contactName
+                      : '';
 
                   const trimAuditedCopy = (rawText: unknown, fallback: string, maxLen: number): string => {
                     let txt = asBoundedStr(rawText, 300).replace(/\s+/g, ' ').trim() || fallback;
@@ -2451,7 +2764,9 @@ async function createServer(): Promise<void> {
                     description: trimAuditedCopy(v.evidenceSummary, cleanCand.description, 110),
                     fitReason: trimAuditedCopy(v.fitReason, cleanCand.fitReason, 100),
                     contactName: verifiedContactName,
+                    contactNameVerified: Boolean(verifiedContactName),
                     fitScore: calibratedScore,
+                    audited: true,
                   };
                 })
                 .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -2464,10 +2779,14 @@ async function createServer(): Promise<void> {
                 });
                 return;
               }
+            } else {
+              auditStatus = 'failed';
             }
+          } else {
+            auditStatus = 'failed';
           }
         } catch {
-          // Non-fatal: keep deterministic live-verified candidates if auditor pass fails transiently
+          auditStatus = 'failed';
         }
       }
 
@@ -2497,13 +2816,21 @@ async function createServer(): Promise<void> {
         });
       }
 
+      const auditedCount = prospects.filter((p) => p.audited).length;
+
       res.json({
         prospects,
         sources,
         verificationSummary: {
           candidatesChecked: uniqueProspects.length,
           liveVerifiedCount: liveVerifiedCandidates.length,
-          accurateMatchCount: prospects.length,
+          accurateMatchCount: auditStatus === 'completed' ? auditedCount : 0,
+          auditedCount,
+          auditStatus,
+          searchGroundingUsed,
+          searchGroundingDegraded,
+          usedUngroundedFallback,
+          modelFallback: discoverModelFallback,
         },
       });
     } catch (err) {
@@ -2529,29 +2856,30 @@ async function createServer(): Promise<void> {
 
       let startUrl = await parsePublicUrl(rawWebsite);
       if (!startUrl && companyName.length >= 2) {
-        try {
-          const cbResp = await fetch(
-            `https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(companyName)}`,
-            { signal: AbortSignal.timeout(2500) }
-          );
-          if (cbResp.ok) {
-            const suggestions = (await cbResp.json()) as Array<{ name?: string; domain?: string }>;
-            const normTarget = companyName.toLowerCase().replace(/[^a-z0-9]/g, '');
-            const matched =
-              suggestions.find(
-                (s) => s.domain && (s.name ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') === normTarget
-              ) ?? suggestions.find((s) => Boolean(s.domain));
-            if (matched?.domain) {
-              startUrl = await parsePublicUrl(`https://${matched.domain}`);
-            }
-          }
-        } catch {
-          // Non-fatal fallback
-        }
+        startUrl = await resolveDomainViaClearbit(companyName);
       }
       const companyRootDomain = startUrl ? getRootDomain(startUrl.hostname) : '';
 
+      type EmailOrigin = 'website' | 'github' | 'wikidata' | 'wikipedia' | 'hackernews' | 'npm';
       const allEmails = new Set<string>();
+      const emailOrigins = new Map<string, EmailOrigin>();
+      const authorVerifiedEmails = new Set<string>();
+      const sourcesChecked = new Set<string>();
+      const knownPersonNames: string[] = [];
+
+      const recordEmail = (em: string, origin: EmailOrigin, isAuthorProfile = false) => {
+        const clean = em.trim().toLowerCase();
+        if (!clean || isNoiseEmail(clean, companyRootDomain)) return;
+        allEmails.add(clean);
+        // Prefer website/github author over secondary sources
+        if (!emailOrigins.has(clean) || origin === 'website') {
+          emailOrigins.set(clean, origin);
+        }
+        if (isAuthorProfile) {
+          authorVerifiedEmails.add(clean);
+        }
+      };
+
       const allPersonalLinkedIn = new Set<string>();
       const allCompanyLinkedIn = new Set<string>();
       const allInstagramUrls = new Set<string>();
@@ -2570,10 +2898,15 @@ async function createServer(): Promise<void> {
         if (!startUrl) return;
         const homePage = await fetchSafeHtml(startUrl.toString());
         if (!homePage) return;
+        sourcesChecked.add('website');
 
         const baseOrigin = new URL(homePage.finalUrl).origin;
         const homeExt = extractFromHtml(homePage.html, baseOrigin, companyRootDomain);
-        homeExt.emails.forEach((e) => allEmails.add(e));
+        homeExt.emails.forEach((e) => recordEmail(e, 'website'));
+        homeExt.jsonLdNotes.forEach((n) => {
+          const m = n.match(/^Person:\s*([^(]+)/i);
+          if (m?.[1]) knownPersonNames.push(m[1].trim());
+        });
         homeExt.personalLinkedIn.forEach((u) => allPersonalLinkedIn.add(u));
         homeExt.companyLinkedIn.forEach((u) => allCompanyLinkedIn.add(u));
         homeExt.instagramUrls.forEach((u) => allInstagramUrls.add(u));
@@ -2653,7 +2986,11 @@ async function createServer(): Promise<void> {
             contactPageUrl = page.finalUrl;
           }
           const ext = extractFromHtml(page.html, baseOrigin, companyRootDomain);
-          ext.emails.forEach((e) => allEmails.add(e));
+          ext.emails.forEach((e) => recordEmail(e, 'website'));
+          ext.jsonLdNotes.forEach((n) => {
+            const m = n.match(/^Person:\s*([^(]+)/i);
+            if (m?.[1]) knownPersonNames.push(m[1].trim());
+          });
           ext.personalLinkedIn.forEach((u) => allPersonalLinkedIn.add(u));
           ext.companyLinkedIn.forEach((u) => allCompanyLinkedIn.add(u));
           ext.instagramUrls.forEach((u) => allInstagramUrls.add(u));
@@ -2730,22 +3067,33 @@ async function createServer(): Promise<void> {
 
           for (const org of orgDetails) {
             if (!org) continue;
-            const blog = String(org.blog ?? '').toLowerCase();
+            const blog = String(org.blog ?? '').trim().toLowerCase();
+            let blogRoot = '';
+            if (blog) {
+              try {
+                const normBlog = blog.startsWith('http') ? blog : `https://${blog}`;
+                blogRoot = getRootDomain(new URL(normBlog).hostname);
+              } catch {
+                blogRoot = '';
+              }
+            }
             const login = String(org.login ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (companyRootDomain && blog.includes(companyRootDomain)) {
+            if (companyRootDomain && blogRoot && blogRoot === companyRootDomain) {
               matchedOrg = org;
               break;
             }
-            if (!matchedOrg && login === slugTarget) {
+            // Only allow slug fallback when no conflicting website domain is set on the org
+            if (!matchedOrg && !blogRoot && !companyRootDomain && login === slugTarget) {
               matchedOrg = org;
             }
           }
 
           if (!matchedOrg) return;
+          sourcesChecked.add('github');
           const orgLogin = String(matchedOrg.login ?? '');
           const orgEmail = String(matchedOrg.email ?? '').trim().toLowerCase();
-          if (orgEmail && !isNoiseEmail(orgEmail)) {
-            allEmails.add(orgEmail);
+          if (orgEmail) {
+            recordEmail(orgEmail, 'github');
           }
 
           const [orgSocialsResp, membersResp, reposResp] = await Promise.all([
@@ -2814,14 +3162,18 @@ async function createServer(): Promise<void> {
                   if (cm.author?.type === 'Bot') continue;
                   const aName = (cm.commit?.author?.name ?? '').trim();
                   const aEmail = (cm.commit?.author?.email ?? '').trim().toLowerCase();
+                  const emDomain = aEmail.includes('@') ? getRootDomain(aEmail.split('@')[1] ?? '') : '';
                   if (
                     aEmail &&
-                    !isNoiseEmail(aEmail) &&
+                    !isNoiseEmail(aEmail, companyRootDomain) &&
                     classifyEmail(aEmail, companyRootDomain) !== 'excluded_generic' &&
-                    (!companyRootDomain || aEmail.endsWith(`@${companyRootDomain}`))
+                    (!companyRootDomain || emDomain === companyRootDomain)
                   ) {
-                    allEmails.add(aEmail);
-                    if (aName) commitAuthors.push(`${aName} <${aEmail}>`);
+                    recordEmail(aEmail, 'github', true);
+                    if (aName) {
+                      knownPersonNames.push(aName);
+                      commitAuthors.push(`${aName} <${aEmail}>`);
+                    }
                   }
                 }
                 if (commitAuthors.length > 0) {
@@ -2841,8 +3193,14 @@ async function createServer(): Promise<void> {
               const mEmail = String(prof.email ?? '').trim().toLowerCase();
               const mBio = String(prof.bio ?? '').trim();
               const mBlog = String(prof.blog ?? '').trim();
-              if (mEmail && !isNoiseEmail(mEmail)) {
-                allEmails.add(mEmail);
+              const mEmailRoot = mEmail.includes('@') ? getRootDomain(mEmail.split('@')[1] ?? '') : '';
+              if (
+                mEmail &&
+                !isNoiseEmail(mEmail, companyRootDomain) &&
+                (!companyRootDomain || mEmailRoot === companyRootDomain)
+              ) {
+                recordEmail(mEmail, 'github', true);
+                if (mName) knownPersonNames.push(mName);
               }
               const memberPersonalLi: string[] = [];
               for (const soc of socials) {
@@ -2933,18 +3291,27 @@ async function createServer(): Promise<void> {
           for (const id of candidates) {
             const ent = entities[id];
             if (!ent) continue;
-            const websites = getClaimStrings(ent.claims, 'P856').map((w) => w.toLowerCase());
-            if (companyRootDomain && websites.some((w) => w.includes(companyRootDomain))) {
+            const websiteRoots = getClaimStrings(ent.claims, 'P856')
+              .map((w) => {
+                try {
+                  return getRootDomain(new URL(w).hostname);
+                } catch {
+                  return '';
+                }
+              })
+              .filter(Boolean);
+            if (companyRootDomain && websiteRoots.includes(companyRootDomain)) {
               matchedCoId = id;
               break;
             }
             const label = (ent.labels?.en?.value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (!matchedCoId && (!companyRootDomain || websites.length === 0) && label === normCompany) {
+            if (!matchedCoId && !companyRootDomain && label === normCompany) {
               matchedCoId = id;
             }
           }
 
           if (!matchedCoId) return;
+          sourcesChecked.add('wikidata');
           const coClaims = entities[matchedCoId]?.claims;
           for (const slug of getClaimStrings(coClaims, 'P4264')) {
             const cLi = normalizeCompanyLinkedIn(`https://www.linkedin.com/company/${slug}`);
@@ -3002,7 +3369,14 @@ async function createServer(): Promise<void> {
               extraGhLookups.push(
                 fetchGitHubUserAndSocials(ghIds[0]).then(({ prof, socials }) => {
                   const em = String(prof?.email ?? '').trim().toLowerCase();
-                  if (em && !isNoiseEmail(em)) allEmails.add(em);
+                  const emRoot = em.includes('@') ? getRootDomain(em.split('@')[1] ?? '') : '';
+                  if (
+                    em &&
+                    !isNoiseEmail(em, companyRootDomain) &&
+                    (!companyRootDomain || emRoot === companyRootDomain)
+                  ) {
+                    recordEmail(em, 'wikidata', true);
+                  }
                   for (const soc of socials) {
                     const pLi = normalizePersonalLinkedIn(String(soc.url ?? ''));
                     if (pLi) allPersonalLinkedIn.add(pLi);
@@ -3011,6 +3385,7 @@ async function createServer(): Promise<void> {
               );
             }
             if (pName) {
+              knownPersonNames.push(pName);
               leaderNotes.push(
                 `${pName} (${pr.role})${pLinkedIns[0] ? ` [LinkedIn: ${pLinkedIns[0]}]` : ''}`
               );
@@ -3071,14 +3446,19 @@ async function createServer(): Promise<void> {
           const extract = (pageObj.extract ?? '').trim();
           const extLinks = (pageObj.extlinks ?? []).map((e) => e['*'] ?? '').filter(Boolean);
 
-          if (
-            companyRootDomain &&
-            extLinks.length > 0 &&
-            !extLinks.some((l) => l.toLowerCase().includes(companyRootDomain)) &&
-            !extract.toLowerCase().includes(industry.toLowerCase().split(' ')[0] || '')
-          ) {
+          const extLinkRoots = extLinks
+            .map((l) => {
+              try {
+                return getRootDomain(new URL(l).hostname);
+              } catch {
+                return '';
+              }
+            })
+            .filter(Boolean);
+          if (companyRootDomain && !extLinkRoots.includes(companyRootDomain)) {
             return;
           }
+          sourcesChecked.add('wikipedia');
 
           for (const link of extLinks) {
             const pLi = normalizePersonalLinkedIn(link);
@@ -3116,15 +3496,20 @@ async function createServer(): Promise<void> {
             if (companyRootDomain && !decoded.toLowerCase().includes(companyRootDomain)) continue;
             const emMatches = decoded.match(/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g) ?? [];
             for (const em of emMatches) {
-              if (!isNoiseEmail(em) && (!companyRootDomain || em.toLowerCase().endsWith(`@${companyRootDomain}`))) {
-                allEmails.add(em.toLowerCase());
+              const emRoot = getRootDomain(em.split('@')[1] ?? '');
+              if (!isNoiseEmail(em, companyRootDomain) && (!companyRootDomain || emRoot === companyRootDomain)) {
+                recordEmail(em, 'hackernews');
+                sourcesChecked.add('hackernews');
               }
             }
             const liMatches =
               decoded.match(/https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[a-zA-Z0-9._%\-]+/gi) ?? [];
             for (const li of liMatches) {
               const pLi = normalizePersonalLinkedIn(li);
-              if (pLi) allPersonalLinkedIn.add(pLi);
+              if (pLi) {
+                allPersonalLinkedIn.add(pLi);
+                sourcesChecked.add('hackernews');
+              }
             }
           }
         } catch {
@@ -3154,15 +3539,25 @@ async function createServer(): Promise<void> {
           for (const obj of npmData.objects ?? []) {
             const pkg = obj.package;
             if (!pkg) continue;
-            const home = String(pkg.links?.homepage ?? '').toLowerCase();
+            let homeRoot = '';
+            if (pkg.links?.homepage) {
+              try {
+                homeRoot = getRootDomain(new URL(pkg.links.homepage).hostname);
+              } catch {
+                homeRoot = '';
+              }
+            }
             const people = [...(pkg.maintainers ?? []), ...(pkg.publisher ? [pkg.publisher] : [])];
             for (const person of people) {
               const em = String(person.email ?? '').trim().toLowerCase();
-              if (!em || isNoiseEmail(em)) continue;
-              if (companyRootDomain && em.endsWith(`@${companyRootDomain}`)) {
-                allEmails.add(em);
-              } else if (companyRootDomain && home.includes(companyRootDomain)) {
-                allEmails.add(em);
+              if (!em || isNoiseEmail(em, companyRootDomain)) continue;
+              const emRoot = getRootDomain(em.split('@')[1] ?? '');
+              if (companyRootDomain && emRoot === companyRootDomain) {
+                recordEmail(em, 'npm', true);
+                sourcesChecked.add('npm');
+              } else if (companyRootDomain && homeRoot === companyRootDomain && emRoot === companyRootDomain) {
+                recordEmail(em, 'npm', true);
+                sourcesChecked.add('npm');
               }
             }
           }
@@ -3180,13 +3575,27 @@ async function createServer(): Promise<void> {
         enrichFromNpm(),
       ]);
 
+      // Build token set of known person names discovered across website/GitHub/Wikidata
+      const knownPersonTokens = new Set<string>();
+      for (const n of knownPersonNames) {
+        n.toLowerCase()
+          .split(/[^a-z]+/)
+          .filter((t) => t.length >= 3)
+          .forEach((t) => knownPersonTokens.add(t));
+      }
+
       // Rank emails: Personal first, Role Company Emails second, NEVER help/support/noreply/billing
       const personalEmails: string[] = [];
       const businessDeskEmails: string[] = [];
       const excludedGenericEmails: string[] = [];
 
       for (const em of allEmails) {
-        const tier = classifyEmail(em, companyRootDomain);
+        const tier = classifyEmail(
+          em,
+          companyRootDomain,
+          knownPersonTokens,
+          authorVerifiedEmails.has(em)
+        );
         if (tier === 'personal') personalEmails.push(em);
         else if (tier === 'business_desk') businessDeskEmails.push(em);
         else excludedGenericEmails.push(em);
@@ -3195,14 +3604,15 @@ async function createServer(): Promise<void> {
       const scoreEmail = (em: string): number => {
         const [rawLocal = '', domain = ''] = em.split('@');
         const baseLocal = rawLocal.split('+')[0];
+        const emRoot = getRootDomain(domain);
         let s = 0;
-        if (companyRootDomain && (domain === companyRootDomain || domain.endsWith(`.${companyRootDomain}`))) {
+        if (companyRootDomain && emRoot === companyRootDomain) {
           s += 50;
         }
         const roleScore = ROLE_COMPANY_LOCAL_PARTS.get(baseLocal);
         if (roleScore !== undefined) {
           s += roleScore;
-        } else if (/^[a-z]+[._][a-z]+$/.test(baseLocal)) {
+        } else if (/^[a-z]+[._-][a-z]+$/.test(baseLocal)) {
           s += 35;
         } else if (/^[a-z]{2,14}$/.test(baseLocal)) {
           s += 25;
@@ -3220,6 +3630,7 @@ async function createServer(): Promise<void> {
       const tiktokUrl = Array.from(allTikTokUrls)[0] ?? '';
 
       let contactName = '';
+      let contactNameVerified = false;
       let jobTitle = suggestedTitle;
       let businessEmail = personalEmails[0] ?? businessDeskEmails[0] ?? '';
       let emailReliability: 'personal' | 'business_desk' | 'not_listed' = personalEmails[0]
@@ -3231,7 +3642,9 @@ async function createServer(): Promise<void> {
       let linkedInUrl = personalLinkedInList[0] ?? '';
       const telegramHandle = '';
       let phone = '';
+      let phoneVerified = false;
       let summary = '';
+      let lookupModelFallback = false;
 
       const combinedText = textSnippets.join('\n\n').slice(0, 10000);
       if (
@@ -3241,7 +3654,7 @@ async function createServer(): Promise<void> {
       ) {
         try {
           const ai = getGeminiClient();
-          const extractResp = await generateContentWithRetry(
+          const { response: extractResp, usedFallback } = await generateContentWithMeta(
             ai,
             {
               model: GEMINI_MODEL,
@@ -3259,7 +3672,7 @@ async function createServer(): Promise<void> {
               ].join('\n'),
               config: {
                 systemInstruction:
-                  'Extract ONLY real decision-maker contact information explicitly observed verbatim in the provided public source text. For businessEmail, prefer an individual person email when present; otherwise select the best executive or business role company email (e.g. ceo@, founders@, partnerships@, bd@, sales@, enterprise@, growth@, team@, hello@, legal@) from the observed lists. NEVER return support@, help@, noreply@, or billing@ addresses. For linkedInUrl, return ONLY a personal profile URL (/in/...) matching the decision-maker — NEVER return a company LinkedIn URL (/company/...); return empty string if no personal /in/ profile is observed. For summary, write at most 8-12 words on the person or company role (leave "" if nothing beyond email/links was found — never repeat emails or URLs). NEVER invent or guess an email, LinkedIn URL, or person name.',
+                  'Extract ONLY real decision-maker contact information explicitly observed verbatim in the provided public source text. For businessEmail, prefer an individual person email when present; otherwise select the best executive or business role company email (e.g. ceo@, founders@, partnerships@, bd@, sales@, enterprise@, growth@, team@, hello@, legal@) from the observed lists. NEVER return support@, help@, noreply@, or billing@ addresses. For linkedInUrl, return ONLY a personal profile URL (/in/...) matching the decision-maker — NEVER return a company LinkedIn URL (/company/...); return empty string if no personal /in/ profile is observed. For phone, return ONLY a phone number appearing verbatim in the source text. For summary, write at most 8-12 words on the person or company role (leave "" if nothing beyond email/links was found — never repeat emails or URLs). NEVER invent or guess an email, phone, LinkedIn URL, or person name.',
                 responseMimeType: 'application/json',
                 responseSchema: {
                   type: Type.OBJECT,
@@ -3284,6 +3697,7 @@ async function createServer(): Promise<void> {
             },
             { perAttemptTimeoutMs: 12000, totalBudgetMs: 20000 }
           );
+          lookupModelFallback = usedFallback;
 
           const rawExtract = (extractResp.text ?? '').trim();
           if (rawExtract) {
@@ -3295,15 +3709,20 @@ async function createServer(): Promise<void> {
             const aiPhone = asBoundedStr(parsedExt.phone, 60);
             const aiSummary = asBoundedStr(parsedExt.summary, 140);
 
-            if (aiName && combinedText.toLowerCase().includes(aiName.toLowerCase().split(' ')[0])) {
+            if (aiName && verifyFullNameInText(aiName, combinedText)) {
               contactName = aiName;
+              contactNameVerified = true;
             }
             if (aiTitle) {
               jobTitle = aiTitle;
             }
             if (aiEmail && reliableCandidates.includes(aiEmail)) {
-              const aiTier = classifyEmail(aiEmail, companyRootDomain);
-              // Keep verified personal email ahead of role email if deterministic scan already found one
+              const aiTier = classifyEmail(
+                aiEmail,
+                companyRootDomain,
+                knownPersonTokens,
+                authorVerifiedEmails.has(aiEmail)
+              );
               if (aiTier === 'personal' || personalEmails.length === 0) {
                 businessEmail = aiEmail;
                 emailReliability = aiTier === 'personal' ? 'personal' : 'business_desk';
@@ -3312,8 +3731,10 @@ async function createServer(): Promise<void> {
             if (aiLi && personalLinkedInList.some((u) => u.toLowerCase() === aiLi.toLowerCase())) {
               linkedInUrl = aiLi;
             }
-            if (aiPhone) {
+            // Verify phone number strictly against digits observed in public source text
+            if (aiPhone && verifyPhoneInText(aiPhone, combinedText)) {
               phone = aiPhone;
+              phoneVerified = true;
             }
             if (aiSummary && !/https?:\/\/|@|excluded|not listed/i.test(aiSummary)) {
               summary = aiSummary;
@@ -3323,6 +3744,37 @@ async function createServer(): Promise<void> {
           // Non-fatal: fall back cleanly to deterministic extraction
         }
       }
+
+      // Check MX deliverability of the selected email (and try next candidate if no_mx)
+      let emailMxStatus: 'valid' | 'no_mx' | 'unknown' | 'not_checked' = 'not_checked';
+      if (businessEmail) {
+        emailMxStatus = await verifyEmailMx(businessEmail);
+        if (emailMxStatus === 'no_mx') {
+          const alternatives = [...personalEmails, ...businessDeskEmails].filter(
+            (e) => e !== businessEmail
+          );
+          let replaced = false;
+          for (const alt of alternatives.slice(0, 4)) {
+            const altMx = await verifyEmailMx(alt);
+            if (altMx !== 'no_mx') {
+              businessEmail = alt;
+              emailMxStatus = altMx;
+              emailReliability = personalEmails.includes(alt) ? 'personal' : 'business_desk';
+              replaced = true;
+              break;
+            }
+          }
+          if (!replaced) {
+            businessEmail = '';
+            emailReliability = 'not_listed';
+            emailMxStatus = 'no_mx';
+          }
+        }
+      }
+
+      const emailSource: EmailOrigin | 'none' = businessEmail
+        ? emailOrigins.get(businessEmail) ?? 'website'
+        : 'none';
 
       // Build Company LinkedIn People section URL + Web Email/LinkedIn search URL
       const linkedInPeopleUrl = companyLinkedInUrl
@@ -3344,22 +3796,31 @@ async function createServer(): Promise<void> {
       )}`;
       const tiktokSearchUrl = `https://www.tiktok.com/search?q=${encodeURIComponent(companyName)}`;
 
-      const lookupStatus: 'found_on_website' | 'partial_website' | 'not_listed' =
-        businessEmail && (linkedInUrl || instagramUrl || tiktokUrl)
+      const hasSiteEmail = businessEmail && emailSource === 'website';
+      const lookupStatus:
+        | 'found_on_website'
+        | 'found_public_sources'
+        | 'partial_website'
+        | 'not_listed' =
+        hasSiteEmail && (linkedInUrl || instagramUrl || tiktokUrl)
           ? 'found_on_website'
-          : businessEmail || linkedInUrl || instagramUrl || tiktokUrl || contactPageUrl || companyLinkedInUrl
-            ? 'partial_website'
-            : 'not_listed';
+          : businessEmail && emailSource !== 'website'
+            ? 'found_public_sources'
+            : businessEmail || linkedInUrl || instagramUrl || tiktokUrl || contactPageUrl || companyLinkedInUrl
+              ? 'partial_website'
+              : 'not_listed';
 
-      // Keep summary empty unless non-redundant context was extracted above
       summary = summary.trim();
 
       res.json({
         contact: {
           contactName: contactName || `Target: ${jobTitle}`,
+          contactNameVerified,
           jobTitle,
           businessEmail,
           emailReliability,
+          emailSource,
+          emailMxStatus,
           linkedInUrl,
           companyLinkedInUrl,
           linkedInPeopleUrl,
@@ -3370,8 +3831,11 @@ async function createServer(): Promise<void> {
           telegramHandle,
           contactPageUrl,
           phone,
+          phoneVerified,
           webSearchUrl,
           lookupStatus,
+          sourcesChecked: Array.from(sourcesChecked),
+          modelFallback: lookupModelFallback,
           summary,
           linkedInPeopleSearch,
         },

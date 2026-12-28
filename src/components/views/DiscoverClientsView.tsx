@@ -8,7 +8,11 @@ import {
   UserPlus,
   Check,
 } from 'lucide-react';
-import { discoverProspects, lookupProspectContact } from '../../lib/apiClient';
+import {
+  discoverProspects,
+  lookupProspectContact,
+  type ProspectDiscoveryResponse,
+} from '../../lib/apiClient';
 import {
   createClient,
   createLead,
@@ -31,6 +35,7 @@ interface LocalSearchResult {
   companySize: string;
   results: DiscoveredProspect[];
   sources: GroundingSource[];
+  verificationSummary?: ProspectDiscoveryResponse['verificationSummary'];
 }
 
 interface DiscoverClientsViewProps {
@@ -136,6 +141,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
         companySize,
         results: response.prospects,
         sources: response.sources,
+        verificationSummary: response.verificationSummary,
       });
       onNotify(
         'success',
@@ -206,7 +212,11 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
         .filter(Boolean)
         .join('\n');
 
-      const hasVerifiedPublicContact = Boolean(resolvedEmail || resolvedPersonalLinkedIn);
+      const hasVerifiedPublicContact = Boolean(
+        (resolvedEmail && contactLookup?.emailMxStatus !== 'no_mx') ||
+          resolvedPersonalLinkedIn ||
+          prospect.websiteVerified
+      );
 
       await createLead(uid, {
         clientId: effectiveClientId,
@@ -555,6 +565,33 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
               </div>
             </div>
 
+            {activeSearch.verificationSummary &&
+              (activeSearch.verificationSummary.searchGroundingDegraded ||
+                activeSearch.verificationSummary.usedUngroundedFallback ||
+                activeSearch.verificationSummary.auditStatus === 'skipped_timeout' ||
+                activeSearch.verificationSummary.auditStatus === 'failed' ||
+                activeSearch.verificationSummary.modelFallback) && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 leading-relaxed">
+                  {[
+                    activeSearch.verificationSummary.searchGroundingDegraded
+                      ? 'Live web search was temporarily unavailable.'
+                      : '',
+                    activeSearch.verificationSummary.usedUngroundedFallback
+                      ? 'Some candidates came from AI recall and were checked against live websites.'
+                      : '',
+                    activeSearch.verificationSummary.auditStatus === 'skipped_timeout' ||
+                    activeSearch.verificationSummary.auditStatus === 'failed'
+                      ? 'The secondary fit audit did not finish — review match scores carefully.'
+                      : '',
+                    activeSearch.verificationSummary.modelFallback
+                      ? 'Used the backup model for part of this run.'
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                </div>
+              )}
+
             {activeSearch.results.length === 0 ? (
               <div className="p-8 text-center text-sm text-slate-500">
                 No companies matched this query. Try broadening the keywords or location.
@@ -599,6 +636,25 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                                 <span className="font-mono text-slate-700">
                                   {prospect.businessEmail}
                                 </span>
+                                {(prospect.emailMxStatus === 'valid' ||
+                                  prospect.emailReliability === 'business_desk') && (
+                                  <span className="text-[10px] text-slate-400">
+                                    {[
+                                      prospect.emailReliability === 'personal'
+                                        ? 'Personal'
+                                        : prospect.emailReliability === 'business_desk'
+                                          ? 'Role inbox'
+                                          : '',
+                                      prospect.emailMxStatus === 'valid'
+                                        ? 'MX ok'
+                                        : prospect.emailMxStatus === 'unknown'
+                                          ? 'MX unchecked'
+                                          : '',
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                  </span>
+                                )}
                               </>
                             )}
                             {prospect.linkedInUrl && sanitizeExternalUrl(prospect.linkedInUrl) && (

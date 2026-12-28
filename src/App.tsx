@@ -95,9 +95,6 @@ function WorkspaceApp() {
             nextUser.email ?? '',
             nextUser.displayName ?? 'Workspace Owner'
           );
-          if (nextUser.emailVerified) {
-            void purgeAllSearchAndActivityHistory(nextUser.uid).catch(() => {});
-          }
         } catch (err) {
           console.error('Failed to ensure workspace profile:', err);
         }
