@@ -7,6 +7,7 @@ import {
   X,
   Target,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import type { AppView } from '../types/models';
 
 interface SidebarProps {
@@ -47,38 +48,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const initials = (userDisplayName || userEmail || 'LG')
+  const initials = (userDisplayName || userEmail || 'AL')
     .split(/\s+/)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() ?? '')
     .join('');
 
   const content = (
-    <aside className="w-64 h-full bg-slate-950 text-slate-200 flex flex-col justify-between border-r border-slate-800/80 select-none">
+    <aside className="w-64 h-full bg-[#050505] text-zinc-200 flex flex-col justify-between border-r border-[#1f1f1f] select-none">
       <div>
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-violet-600/20 border border-violet-500/30 flex items-center justify-center shrink-0">
-              <svg
-                viewBox="0 0 24 24"
-                className="w-4 h-4 text-violet-400"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              >
-                <path d="M4 17l6-6 4 4 6-8" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="20" cy="7" r="1.5" fill="currentColor" stroke="none" />
-              </svg>
-            </div>
-            <span className="text-base font-bold tracking-tight text-white font-display whitespace-nowrap truncate">
-              LeadGen AI
-            </span>
-          </div>
+        <div className="h-16 px-5 flex items-center justify-between border-b border-[#1f1f1f]">
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate('leadgen-bot');
+              onCloseMobile();
+            }}
+            className="flex items-center min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9EFF00] rounded-md"
+            aria-label="AutoLeadGen Home"
+          >
+            <BrandLogo size="sm" />
+          </button>
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#1a1a1a] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -86,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <nav className="px-3 py-5 space-y-6" aria-label="Primary Navigation">
           <div>
-            <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="px-3 mb-2 text-[11px] font-medium tracking-wide text-zinc-500">
               Pipeline
             </div>
             <div className="space-y-1">
@@ -110,14 +105,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'bg-violet-600/20 text-white'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                        ? 'bg-[#9EFF00]/12 text-[#9EFF00] border border-[#9EFF00]/25'
+                        : 'text-zinc-400 hover:text-white hover:bg-[#141414] border border-transparent'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
-                          isActive ? 'text-violet-400' : 'text-slate-400'
+                          isActive ? 'text-[#9EFF00]' : 'text-zinc-500'
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -125,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {metric !== null && (
                       <span
                         className={`text-xs font-mono tabular-nums shrink-0 ${
-                          isActive ? 'text-violet-200' : 'text-slate-400'
+                          isActive ? 'text-[#9EFF00]' : 'text-zinc-500'
                         }`}
                       >
                         {metric}
@@ -138,7 +133,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div>
-            <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="px-3 mb-2 text-[11px] font-medium tracking-wide text-zinc-500">
               Workspace
             </div>
             <button
@@ -149,13 +144,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 activeView === 'settings'
-                  ? 'bg-violet-600/20 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                  ? 'bg-[#9EFF00]/12 text-[#9EFF00] border border-[#9EFF00]/25'
+                  : 'text-zinc-400 hover:text-white hover:bg-[#141414] border border-transparent'
               }`}
             >
               <Settings
                 className={`w-4 h-4 shrink-0 ${
-                  activeView === 'settings' ? 'text-violet-400' : 'text-slate-400'
+                  activeView === 'settings' ? 'text-[#9EFF00]' : 'text-zinc-500'
                 }`}
               />
               <span className="truncate">Settings</span>
@@ -164,7 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      <div className="p-4 border-t border-slate-800/80">
+      <div className="p-4 border-t border-[#1f1f1f]">
         <div className="flex items-center gap-3">
           {userPhotoUrl && !imgFailed ? (
             <img
@@ -172,23 +167,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
               alt={userDisplayName}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              className="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0"
+              className="w-9 h-9 rounded-full object-cover border border-[#2c2c2c] shrink-0"
             />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-violet-300 shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#171717] border border-[#2c2c2c] flex items-center justify-center text-xs font-semibold text-[#9EFF00] shrink-0">
               {initials}
             </div>
           )}
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium text-white truncate">{userDisplayName}</div>
-            <div className="text-xs text-slate-400 truncate">{userEmail}</div>
+            <div className="text-xs text-zinc-500 truncate">{userEmail}</div>
           </div>
           <button
             type="button"
             onClick={onSignOut}
             title="Sign out"
             aria-label="Sign out"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+            className="p-2 rounded-lg text-zinc-400 hover:text-[#9EFF00] hover:bg-[#171717] transition-colors shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -202,7 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="hidden lg:block shrink-0 h-screen sticky top-0">{content}</div>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/60" onClick={onCloseMobile} />
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-xs" onClick={onCloseMobile} />
           <div className="relative z-10 h-full">{content}</div>
         </div>
       )}

@@ -1477,10 +1477,10 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-950 font-display tracking-tight">
+          <h2 className="text-xl font-bold text-white font-display tracking-tight">
             Saved Leads
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+          <p className="text-xs text-zinc-400 mt-0.5 font-mono tabular-nums">
             {leads.length} total contact{leads.length === 1 ? '' : 's'} · {totalWithEmailCount} with email
           </p>
         </div>
@@ -1492,7 +1492,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 type="button"
                 disabled={clearingLeads}
                 onClick={() => void handleClearAllLeads()}
-                className="px-3 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                className="px-3 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-500 rounded-lg disabled:opacity-50 whitespace-nowrap"
               >
                 {clearingLeads ? 'Clearing...' : 'Confirm Clear All'}
               </button>
@@ -1500,7 +1500,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 type="button"
                 disabled={clearingLeads}
                 onClick={() => setConfirmClearAll(false)}
-                className="px-2.5 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                className="px-2.5 py-2 text-xs font-medium text-zinc-400 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
               >
                 Cancel
               </button>
@@ -1517,13 +1517,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               }}
               aria-label="Lead options"
               title="More options"
-              className="p-2 text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+              className="p-2 text-zinc-400 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
 
             {toolbarMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-30 text-sm">
+              <div className="absolute right-0 mt-1.5 w-52 bg-[#111111] border border-[#232323] rounded-xl shadow-lg py-1.5 z-30 text-sm">
                 <button
                   type="button"
                   disabled={filtered.length === 0}
@@ -1531,9 +1531,9 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     setToolbarMenuOpen(false);
                     handleSelectWithEmail();
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-40"
+                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2 disabled:opacity-40"
                 >
-                  <Check className="w-3.5 h-3.5 text-violet-700" />
+                  <Check className="w-3.5 h-3.5 text-[#9EFF00]" />
                   <span>Select Contacts With Email</span>
                 </button>
                 <button
@@ -1543,7 +1543,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     setToolbarMenuOpen(false);
                     handleExportCSV();
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-40"
+                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2 disabled:opacity-40"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
@@ -1555,7 +1555,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       setToolbarMenuOpen(false);
                       setConfirmClearAll(true);
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-2"
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-400 hover:bg-red-500/15 flex items-center gap-2"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Clear All Leads</span>
@@ -1568,7 +1568,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
           <button
             type="button"
             onClick={() => openImportModal()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap shrink-0"
           >
             <Upload className="w-4 h-4" />
             <span>Import Leads</span>
@@ -1577,7 +1577,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       </div>
 
       {/* Lists Directory Strip — Browse inside different named lists */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-3">
+      <div className="bg-[#111111] border border-[#232323] rounded-xl p-3 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -1589,13 +1589,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               }}
               className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                 activeListId === 'all'
-                  ? 'border-violet-600 bg-violet-50 text-violet-950 font-semibold'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[#9EFF00] bg-[#9EFF00]/10 text-[#e5ffad] font-semibold'
+                  : 'border-[#232323] bg-[#111111] text-zinc-200 hover:bg-[#1a1a1a]'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
               <span>All Saved Leads</span>
-              <span className="font-mono tabular-nums text-[11px] text-slate-500">
+              <span className="font-mono tabular-nums text-[11px] text-zinc-400">
                 {leads.length}
               </span>
             </button>
@@ -1614,12 +1614,12 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   }}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                     isSelectedList
-                      ? 'border-violet-600 bg-violet-50 text-violet-950 font-semibold'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#9EFF00] bg-[#9EFF00]/10 text-[#e5ffad] font-semibold'
+                      : 'border-[#232323] bg-[#111111] text-zinc-200 hover:bg-[#1a1a1a]'
                   }`}
                 >
                   <span className="truncate max-w-[180px]">{list.name}</span>
-                  <span className="font-mono tabular-nums text-[11px] text-slate-500">
+                  <span className="font-mono tabular-nums text-[11px] text-zinc-400">
                     {memberCount}
                   </span>
                 </button>
@@ -1634,7 +1634,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               setCreateListWithSelected(selectedLeadIds.length > 0);
               setCreateListModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50/70 hover:bg-violet-100 border border-violet-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 border border-[#9EFF00]/25 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New List</span>
@@ -1643,7 +1643,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
         {/* Active List Context Header when viewing inside a specific list */}
         {activeList && (
-          <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="pt-2.5 border-t border-[#1f1f1f] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               {renamingListId === activeList.id ? (
                 <form onSubmit={handleRenameActiveList} className="flex items-center gap-2 max-w-md">
@@ -1653,27 +1653,27 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.OUTREACH_LIST_NAME}
                     value={renameListDraft}
                     onChange={(e) => setRenameListDraft(e.target.value)}
-                    className="flex-1 px-2.5 py-1 text-xs border border-violet-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                    className="flex-1 px-2.5 py-1 text-xs border border-[#9EFF00]/55 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                   />
                   <button
                     type="submit"
                     disabled={savingListAction}
-                    className="px-2.5 py-1 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                    className="px-2.5 py-1 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 whitespace-nowrap"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => setRenamingListId('')}
-                    className="px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap"
+                    className="px-2 py-1 text-xs font-medium text-zinc-400 hover:text-white whitespace-nowrap"
                   >
                     Cancel
                   </button>
                 </form>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900">{activeList.name}</span>
-                  <span className="text-xs text-slate-500 font-mono tabular-nums">
+                  <span className="text-sm font-semibold text-white">{activeList.name}</span>
+                  <span className="text-xs text-zinc-400 font-mono tabular-nums">
                     {activeList.leadIds.filter((id) => validLeadIdSet.has(id)).length} lead
                     {activeList.leadIds.filter((id) => validLeadIdSet.has(id)).length === 1
                       ? ''
@@ -1691,7 +1691,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     type="button"
                     disabled={savingListAction}
                     onClick={() => void handleDeleteActiveList(activeList)}
-                    className="px-2.5 py-1.5 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                    className="px-2.5 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-500 rounded-lg disabled:opacity-50 whitespace-nowrap"
                   >
                     {savingListAction ? 'Deleting...' : 'Confirm Delete List'}
                   </button>
@@ -1699,7 +1699,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     type="button"
                     disabled={savingListAction}
                     onClick={() => setConfirmDeleteListId('')}
-                    className="px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                    className="px-2.5 py-1.5 text-xs font-medium text-zinc-400 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
                   >
                     Cancel
                   </button>
@@ -1709,7 +1709,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => openImportModal(activeList.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#232323] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>Import to List</span>
@@ -1721,7 +1721,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       setRenameListDraft(activeList.name);
                       setConfirmDeleteListId('');
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#232323] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     <span>Rename</span>
@@ -1729,7 +1729,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteListId(activeList.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-700 bg-white border border-slate-200 hover:bg-red-50 rounded-lg whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-400 bg-[#111111] border border-[#232323] hover:bg-red-500/15 rounded-lg whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete List</span>
@@ -1737,7 +1737,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenOutreachList(activeList.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap"
                   >
                     <span>Open in Outreach</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1750,17 +1750,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       </div>
 
       {/* Unified Filter Strip */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+      <div className="bg-[#111111] border border-[#232323] rounded-xl p-3.5 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             <div className="relative flex-1 min-w-[220px] max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search contact, company, role, email..."
-                className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600"
+                className="w-full pl-10 pr-4 py-2 text-sm bg-[#151515] border border-[#232323] rounded-lg focus:bg-[#1a1a1a] focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
               />
             </div>
 
@@ -1769,8 +1769,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               onClick={() => setOnlyWithEmail((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                 onlyWithEmail
-                  ? 'border-violet-600 bg-violet-50 text-violet-900'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[#9EFF00] bg-[#9EFF00]/10 text-[#d8ff8a]'
+                  : 'border-[#232323] bg-[#111111] text-zinc-200 hover:bg-[#1a1a1a]'
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
@@ -1782,7 +1782,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 value={campaignFilter}
                 onChange={(e) => setCampaignFilter(e.target.value)}
                 aria-label="Filter by campaign"
-                className="px-3 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700"
+                className="px-3 py-2 text-xs font-medium bg-[#111111] border border-[#232323] rounded-lg text-zinc-200"
               >
                 <option value="all">All Campaigns</option>
                 {campaigns
@@ -1796,14 +1796,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             )}
           </div>
 
-          <div className="text-xs text-slate-500 font-mono tabular-nums shrink-0">
+          <div className="text-xs text-zinc-400 font-mono tabular-nums shrink-0">
             {filtered.length} contact{filtered.length === 1 ? '' : 's'} shown
             {selectedLeadIds.length > 0 ? ` · ${selectedLeadIds.length} selected` : ''}
           </div>
         </div>
 
-        <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="pt-2.5 border-t border-[#1f1f1f] flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#1a1a1a] rounded-lg">
             {(['All', ...LEAD_STATUSES] as const).map((st) => (
               <button
                 key={st}
@@ -1811,8 +1811,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   statusFilter === st
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#111111] text-white shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {st}
@@ -1824,7 +1824,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             <button
               type="button"
               onClick={handleToggleSelectAllFiltered}
-              className="text-xs font-medium text-violet-700 hover:underline whitespace-nowrap"
+              className="text-xs font-medium text-[#9EFF00] hover:underline whitespace-nowrap"
             >
               {allFilteredSelected ? 'Deselect visible' : `Select all ${filtered.length}`}
             </button>
@@ -1834,12 +1834,12 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Interactive Selection Bar -> Add to Outreach List + 3-dots options */}
       {selectedLeadIds.length > 0 && (
-        <div className="bg-violet-50/80 border border-violet-200 rounded-xl px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#9EFF00]/10 border border-[#9EFF00]/25 rounded-xl px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="font-semibold text-violet-950 font-mono tabular-nums">
+            <span className="font-semibold text-[#e5ffad] font-mono tabular-nums">
               {selectedLeadIds.length} selected
             </span>
-            <span className="text-xs text-violet-800 font-mono tabular-nums">
+            <span className="text-xs text-[#9EFF00] font-mono tabular-nums">
               {selectedWithEmailCount} with email ·{' '}
               {selectedLeads.filter((l) => Boolean(l.linkedInUrl)).length} with LinkedIn
             </span>
@@ -1856,17 +1856,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 }}
                 aria-label="Selection options"
                 title="Selection options"
-                className="p-2 text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+                className="p-2 text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
               >
                 <MoreVertical className="w-4 h-4" />
               </button>
 
               {bulkMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-30">
+                <div className="absolute right-0 mt-1.5 w-52 bg-[#111111] border border-[#232323] rounded-xl shadow-lg py-1.5 z-30">
                   <button
                     type="button"
                     onClick={() => openOutreachModal(selectedLeads)}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-violet-800 hover:bg-violet-50 flex items-center gap-2"
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-[#9EFF00] hover:bg-[#9EFF00]/12 flex items-center gap-2"
                   >
                     <ListPlus className="w-3.5 h-3.5" />
                     <span>Add to Outreach List</span>
@@ -1878,7 +1878,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       setBulkMenuOpen(false);
                       void handleBulkScanContacts();
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-50"
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2 disabled:opacity-50"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>
@@ -1894,7 +1894,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       setBulkMenuOpen(false);
                       void handleBulkMarkQualified();
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-50"
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2 disabled:opacity-50"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Mark Qualified</span>
@@ -1906,19 +1906,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       setBulkMenuOpen(false);
                       void handleDeleteSelectedLeads();
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-2 disabled:opacity-50"
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-400 hover:bg-red-500/15 flex items-center gap-2 disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Selected</span>
                   </button>
-                  <div className="my-1 border-t border-slate-100" />
+                  <div className="my-1 border-t border-[#1f1f1f]" />
                   <button
                     type="button"
                     onClick={() => {
                       setBulkMenuOpen(false);
                       setSelectedLeadIds([]);
                     }}
-                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-500 hover:bg-slate-50 flex items-center gap-2"
+                    className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-400 hover:bg-[#1a1a1a] flex items-center gap-2"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Clear Selection</span>
@@ -1930,7 +1930,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             <button
               type="button"
               onClick={() => openOutreachModal(selectedLeads)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap"
             >
               <ListPlus className="w-3.5 h-3.5" />
               <span>Add to Outreach ({selectedLeads.length})</span>
@@ -1942,27 +1942,27 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* AI Qualification Result Callout */}
       {aiRationale && (
-        <div className="p-4 bg-violet-50/70 border border-violet-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-4 bg-[#9EFF00]/10 border border-[#9EFF00]/25 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs font-semibold text-violet-900">
+            <div className="text-xs font-semibold text-[#d8ff8a]">
               AI Qualification Analysis — Suggested Score:{' '}
               <span className="font-mono tabular-nums">{aiRationale.score}/100</span> (
               {aiRationale.recommendedStatus})
             </div>
-            <p className="text-sm text-slate-700 leading-relaxed">{aiRationale.rationale}</p>
+            <p className="text-sm text-zinc-200 leading-relaxed">{aiRationale.rationale}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={applyAIScore}
-              className="px-3.5 py-2 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+              className="px-3.5 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap"
             >
               Apply Score
             </button>
             <button
               type="button"
               onClick={() => setAiRationale(null)}
-              className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+              className="px-3 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] rounded-lg hover:bg-[#1a1a1a] whitespace-nowrap"
             >
               Dismiss
             </button>
@@ -1972,16 +1972,16 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
       {/* Interactive Contacts Table */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
-          <Users className="w-8 h-8 text-slate-400 mx-auto" />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl p-12 text-center">
+          <Users className="w-8 h-8 text-zinc-500 mx-auto" />
+          <h2 className="mt-3 text-base font-semibold text-white">
             {activeList
               ? `No leads in "${activeList.name}" yet`
               : leads.length === 0
                 ? 'No contacts saved yet'
                 : 'No contacts match current filters'}
           </h2>
-          <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
+          <p className="mt-1 text-sm text-zinc-400 max-w-md mx-auto">
             {activeList
               ? 'Add saved leads to this list from All Saved Leads or import a CSV directly into this list.'
               : leads.length === 0
@@ -1993,14 +1993,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveListId('all')}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+                className="px-4 py-2 text-sm font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
               >
                 Browse All Saved Leads
               </button>
               <button
                 type="button"
                 onClick={() => openImportModal(activeList.id)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg"
               >
                 <Upload className="w-4 h-4" />
                 <span>Import CSV to List</span>
@@ -2012,14 +2012,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('leadgen-bot')}
-                  className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                  className="px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg"
                 >
                   Find Targets
                 </button>
                 <button
                   type="button"
                   onClick={() => openImportModal()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Import Leads (CSV)</span>
@@ -2029,18 +2029,18 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+                <tr className="border-b border-[#232323] bg-[#151515] text-xs font-medium text-zinc-400">
                   <th className="py-3 pl-4 pr-2 w-10">
                     <input
                       type="checkbox"
                       checked={allFilteredSelected}
                       onChange={handleToggleSelectAllFiltered}
                       aria-label="Select all contacts"
-                      className="h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
+                      className="h-4 w-4 rounded border-[#303030] text-[#9EFF00] focus:ring-[#9EFF00] cursor-pointer accent-[#9EFF00]"
                     />
                   </th>
                   <th className="py-3 px-4">Company &amp; Website</th>
@@ -2051,7 +2051,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   <th className="py-3 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-[#1e1e1e] text-sm">
                 {filtered.map((lead) => {
                   const isChecked = selectedSet.has(lead.id);
                   const isInspected = inspectedLeadId === lead.id;
@@ -2063,10 +2063,10 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       onClick={() => setInspectedLeadId(lead.id)}
                       className={`cursor-pointer transition-colors ${
                         isInspected
-                          ? 'bg-violet-50/70'
+                          ? 'bg-[#9EFF00]/10'
                           : isChecked
-                            ? 'bg-violet-50/30 hover:bg-violet-50/50'
-                            : 'hover:bg-slate-50/70'
+                            ? 'bg-[#9EFF00]/6 hover:bg-[#9EFF00]/10'
+                            : 'hover:bg-[#1a1a1a]'
                       }`}
                     >
                       <td
@@ -2078,14 +2078,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           checked={isChecked}
                           onChange={() => toggleLeadSelection(lead.id)}
                           aria-label={`Select ${lead.contactName}`}
-                          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
+                          className="mt-0.5 h-4 w-4 rounded border-[#303030] text-[#9EFF00] focus:ring-[#9EFF00] cursor-pointer"
                         />
                       </td>
 
                       <td className="py-3.5 px-4 align-top">
-                        <div className="font-semibold text-slate-900">{lead.companyName}</div>
+                        <div className="font-semibold text-white">{lead.companyName}</div>
                         <div
-                          className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5"
+                          className="text-xs text-zinc-400 mt-0.5 flex items-center gap-1.5"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {intel.websiteUrl ? (
@@ -2093,24 +2093,24 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                               href={intel.websiteUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-violet-700 hover:underline truncate max-w-[200px]"
+                              className="inline-flex items-center gap-1 text-[#9EFF00] hover:underline truncate max-w-[200px]"
                             >
                               <Globe className="w-3 h-3 shrink-0" />
                               <span className="truncate">{intel.websiteName}</span>
                               <ExternalLink className="w-3 h-3 shrink-0" />
                             </a>
                           ) : (
-                            <span className="text-slate-400">No website listed</span>
+                            <span className="text-zinc-500">No website listed</span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-[240px]">
+                        <div className="text-[11px] text-zinc-400 mt-1 line-clamp-1 max-w-[240px]">
                           {intel.leadReason}
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4 align-top text-xs space-y-1">
-                        <div className="font-medium text-slate-900">{lead.contactName}</div>
-                        <div className="text-slate-600">{lead.jobTitle}</div>
+                        <div className="font-medium text-white">{lead.contactName}</div>
+                        <div className="text-zinc-400">{lead.jobTitle}</div>
                         <div
                           className="flex items-center gap-1.5 max-w-[220px]"
                           onClick={(e) => e.stopPropagation()}
@@ -2119,7 +2119,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             <>
                               <a
                                 href={`mailto:${lead.businessEmail}`}
-                                className="text-violet-700 font-mono truncate hover:underline"
+                                className="text-[#9EFF00] font-mono truncate hover:underline"
                               >
                                 {lead.businessEmail}
                               </a>
@@ -2127,17 +2127,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                                 type="button"
                                 onClick={() => void handleCopyEmail(lead.id, lead.businessEmail)}
                                 title="Copy email"
-                                className="text-slate-400 hover:text-slate-700 shrink-0"
+                                className="text-zinc-500 hover:text-zinc-100 shrink-0"
                               >
                                 {copiedEmailId === lead.id ? (
-                                  <Check className="w-3 h-3 text-emerald-700" />
+                                  <Check className="w-3 h-3 text-emerald-400" />
                                 ) : (
                                   <Copy className="w-3 h-3" />
                                 )}
                               </button>
                             </>
                           ) : (
-                            <span className="text-slate-400">No direct email</span>
+                            <span className="text-zinc-500">No direct email</span>
                           )}
                         </div>
                         <div
@@ -2149,7 +2149,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                               href={intel.personalLinkedInUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline"
+                              className="inline-flex items-center gap-1 font-medium text-[#9EFF00] hover:underline"
                             >
                               <span>LinkedIn</span>
                               <ExternalLink className="w-3 h-3" />
@@ -2160,7 +2160,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                               href={intel.instagramUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
+                              className="inline-flex items-center gap-1 text-zinc-400 hover:text-[#b4ff38] hover:underline"
                             >
                               <span>Instagram</span>
                               <ExternalLink className="w-3 h-3" />
@@ -2171,7 +2171,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                               href={intel.tiktokUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
+                              className="inline-flex items-center gap-1 text-zinc-400 hover:text-[#b4ff38] hover:underline"
                             >
                               <span>TikTok</span>
                               <ExternalLink className="w-3 h-3" />
@@ -2181,16 +2181,16 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       </td>
 
                       <td className="py-3.5 px-4 align-top text-xs">
-                        <div className="text-slate-800">{lead.industry}</div>
-                        <div className="text-slate-500 mt-0.5">{lead.location}</div>
+                        <div className="text-zinc-100">{lead.industry}</div>
+                        <div className="text-zinc-400 mt-0.5">{lead.location}</div>
                       </td>
 
                       <td className="py-3.5 px-4 align-top text-right font-mono tabular-nums">
                         <span
                           className={`font-semibold ${
                             lead.qualificationScore >= qualificationThreshold
-                              ? 'text-emerald-700'
-                              : 'text-slate-700'
+                              ? 'text-emerald-400'
+                              : 'text-zinc-200'
                           }`}
                         >
                           {lead.qualificationScore}
@@ -2218,7 +2218,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                               nextStatus
                             );
                           }}
-                          className="text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-violet-600"
+                          className="text-xs font-medium text-zinc-100 bg-[#111111] border border-[#232323] rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                         >
                           {LEAD_STATUSES.map((st) => (
                             <option key={st} value={st}>
@@ -2236,7 +2236,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setInspectedLeadId(lead.id)}
-                            className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+                            className="px-2.5 py-1 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#232323] hover:bg-[#1a1a1a] rounded-lg transition-colors whitespace-nowrap"
                           >
                             View Card
                           </button>
@@ -2245,7 +2245,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             type="button"
                             onClick={() => openOutreachModal([lead])}
                             title="Add to Outreach List"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 border border-[#9EFF00]/25 rounded-lg transition-colors whitespace-nowrap"
                           >
                             <ListPlus className="w-3.5 h-3.5" />
                             <span>Outreach</span>
@@ -2270,10 +2270,10 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             }}
                             aria-label={`Options for ${lead.contactName}`}
                             title="More options"
-                            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-1.5 text-zinc-400 hover:text-white hover:bg-[#222222] rounded-lg transition-colors"
                           >
                             {lookingUpLeadId === lead.id || scoringLeadId === lead.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin text-violet-700" />
+                              <Loader2 className="w-4 h-4 animate-spin text-[#9EFF00]" />
                             ) : (
                               <MoreVertical className="w-4 h-4" />
                             )}
@@ -2297,22 +2297,22 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             aiRationale && aiRationale.leadId === inspectedLead.id ? aiRationale : null;
           return (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
               role="dialog"
               aria-modal="true"
               onClick={() => setInspectedLeadId('')}
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
+                className="w-full max-w-2xl bg-[#111111] border border-[#232323] rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
               >
                 {/* Card Header */}
-                <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 shrink-0">
+                <div className="px-6 py-4 border-b border-[#232323] flex items-start justify-between gap-4 shrink-0">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-bold text-slate-950 font-display tracking-tight truncate">
+                    <h3 className="text-lg font-bold text-white font-display tracking-tight truncate">
                       {inspectedLead.companyName}
                     </h3>
-                    <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <div className="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>{inspectedLead.industry}</span>
                       <span>·</span>
                       <span>{inspectedLead.location}</span>
@@ -2320,8 +2320,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       <span
                         className={`font-mono tabular-nums font-semibold ${
                           inspectedLead.qualificationScore >= qualificationThreshold
-                            ? 'text-emerald-700'
-                            : 'text-slate-800'
+                            ? 'text-emerald-400'
+                            : 'text-zinc-100'
                         }`}
                       >
                         Fit {inspectedLead.qualificationScore}/100
@@ -2347,7 +2347,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           nextStatus
                         );
                       }}
-                      className="text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-600"
+                      className="text-xs font-medium text-zinc-100 bg-[#111111] border border-[#232323] rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                     >
                       {LEAD_STATUSES.map((st) => (
                         <option key={st} value={st}>
@@ -2357,18 +2357,18 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     </select>
 
                     {filtered.length > 1 && inspectedIndex >= 0 && (
-                      <div className="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                      <div className="inline-flex items-center border border-[#232323] rounded-lg overflow-hidden">
                         <button
                           type="button"
                           disabled={!prevInspectedLead}
                           onClick={() => prevInspectedLead && setInspectedLeadId(prevInspectedLead.id)}
                           aria-label="Previous lead card"
                           title="Previous lead (Left Arrow)"
-                          className="p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35"
+                          className="p-1.5 text-zinc-400 hover:bg-[#1a1a1a] disabled:opacity-35"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
-                        <span className="px-2 text-[11px] font-mono tabular-nums text-slate-500 border-x border-slate-200">
+                        <span className="px-2 text-[11px] font-mono tabular-nums text-zinc-400 border-x border-[#232323]">
                           {inspectedIndex + 1}/{filtered.length}
                         </span>
                         <button
@@ -2377,7 +2377,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           onClick={() => nextInspectedLead && setInspectedLeadId(nextInspectedLead.id)}
                           aria-label="Next lead card"
                           title="Next lead (Right Arrow)"
-                          className="p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35"
+                          className="p-1.5 text-zinc-400 hover:bg-[#1a1a1a] disabled:opacity-35"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -2388,7 +2388,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       type="button"
                       onClick={() => setInspectedLeadId('')}
                       aria-label="Close lead card"
-                      className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+                      className="p-1.5 text-zinc-500 hover:text-zinc-100 rounded-lg hover:bg-[#222222]"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2396,16 +2396,16 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 </div>
 
                 {/* Card Body: Website, Social Media, Decision Maker, Reason Why Potential Lead */}
-                <div className="overflow-y-auto divide-y divide-slate-200">
+                <div className="overflow-y-auto divide-y divide-[#232323]">
                   {/* 1. Website Name & Clickable Link */}
                   <div className="px-6 py-4 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <Globe className="w-3.5 h-3.5 text-violet-700" />
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        <Globe className="w-3.5 h-3.5 text-[#9EFF00]" />
                         <span>Website</span>
                       </div>
                       {intel.isSocialWebsiteFallback && (
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-zinc-400">
                           Social storefront listed as site
                         </span>
                       )}
@@ -2414,14 +2414,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     {intel.websiteUrl ? (
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-slate-950 truncate">
+                          <div className="text-sm font-semibold text-white truncate">
                             {intel.websiteName}
                           </div>
                           <a
                             href={intel.websiteUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-mono text-violet-700 hover:underline break-all mt-0.5"
+                            className="inline-flex items-center gap-1 text-xs font-mono text-[#9EFF00] hover:underline break-all mt-0.5"
                           >
                             <span>{intel.websiteUrl}</span>
                             <ExternalLink className="w-3 h-3 shrink-0" />
@@ -2433,11 +2433,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             onClick={() =>
                               void handleCopyEmail(`web-${inspectedLead.id}`, intel.websiteUrl)
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#232323] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
                           >
                             {copiedEmailId === `web-${inspectedLead.id}` ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
                                 <span>Copied</span>
                               </>
                             ) : (
@@ -2451,7 +2451,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             href={intel.websiteUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-lg whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 border border-[#9EFF00]/25 hover:bg-[#9EFF00]/20 rounded-lg whitespace-nowrap"
                           >
                             <span>Visit Site</span>
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -2459,19 +2459,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-zinc-400">
                         No website URL saved yet. Click Edit Details to add one or scan public sources below.
                       </p>
                     )}
 
                     {intel.contactPageUrl && (
-                      <div className="text-xs text-slate-600 pt-1">
+                      <div className="text-xs text-zinc-400 pt-1">
                         Contact Page:{' '}
                         <a
                           href={intel.contactPageUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-violet-700 hover:underline break-all"
+                          className="inline-flex items-center gap-1 text-[#9EFF00] hover:underline break-all"
                         >
                           <span>{intel.contactPageUrl}</span>
                           <ExternalLink className="w-3 h-3 shrink-0" />
@@ -2483,15 +2483,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   {/* 2. Social Media Links */}
                   <div className="px-6 py-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <Linkedin className="w-3.5 h-3.5 text-violet-700" />
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        <Linkedin className="w-3.5 h-3.5 text-[#9EFF00]" />
                         <span>Social Media Links</span>
                       </div>
                       <button
                         type="button"
                         disabled={lookingUpLeadId === inspectedLead.id}
                         onClick={() => void handleRowLookupContact(inspectedLead)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:underline disabled:opacity-50 whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#9EFF00] hover:underline disabled:opacity-50 whitespace-nowrap"
                       >
                         {lookingUpLeadId === inspectedLead.id ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -2502,21 +2502,21 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       </button>
                     </div>
 
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-[#1e1e1e]">
                       {intel.socialLinks.map((item) => (
                         <div
                           key={item.key}
                           className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
                         >
-                          <div className="inline-flex items-center gap-2 font-medium text-slate-800 shrink-0">
+                          <div className="inline-flex items-center gap-2 font-medium text-zinc-100 shrink-0">
                             {item.platform === 'instagram' ? (
-                              <Instagram className="w-3.5 h-3.5 text-slate-500" />
+                              <Instagram className="w-3.5 h-3.5 text-zinc-400" />
                             ) : item.platform === 'linkedin' ||
                               item.platform === 'company-linkedin' ||
                               item.platform === 'people' ? (
-                              <Linkedin className="w-3.5 h-3.5 text-slate-500" />
+                              <Linkedin className="w-3.5 h-3.5 text-zinc-400" />
                             ) : (
-                              <Globe className="w-3.5 h-3.5 text-slate-500" />
+                              <Globe className="w-3.5 h-3.5 text-zinc-400" />
                             )}
                             <span>{item.label}</span>
                           </div>
@@ -2524,7 +2524,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-violet-700 hover:underline truncate max-w-[360px]"
+                            className="inline-flex items-center gap-1 text-[#9EFF00] hover:underline truncate max-w-[360px]"
                           >
                             <span className="truncate">{item.url}</span>
                             <ExternalLink className="w-3 h-3 shrink-0" />
@@ -2537,8 +2537,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   {/* 3. Decision Maker We Can Contact */}
                   <div className="px-6 py-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <UserCheck className="w-3.5 h-3.5 text-violet-700" />
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        <UserCheck className="w-3.5 h-3.5 text-[#9EFF00]" />
                         <span>Decision Maker to Contact</span>
                       </div>
                       {(intel.hasPlaceholderContact || !inspectedLead.businessEmail) && (
@@ -2546,7 +2546,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           type="button"
                           disabled={lookingUpLeadId === inspectedLead.id}
                           onClick={() => void handleRowLookupContact(inspectedLead)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 border border-[#9EFF00]/25 hover:bg-[#9EFF00]/20 rounded-lg disabled:opacity-50 whitespace-nowrap"
                         >
                           {lookingUpLeadId === inspectedLead.id ? (
                             <Loader2 className="w-3 h-3 animate-spin" />
@@ -2560,21 +2560,21 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
                     <div className="grid sm:grid-cols-2 gap-3 text-xs">
                       <div>
-                        <div className="text-slate-500">Contact Person</div>
-                        <div className="text-sm font-semibold text-slate-950 mt-0.5">
+                        <div className="text-zinc-400">Contact Person</div>
+                        <div className="text-sm font-semibold text-white mt-0.5">
                           {inspectedLead.contactName}
                         </div>
-                        <div className="text-slate-600 mt-0.5">{inspectedLead.jobTitle}</div>
+                        <div className="text-zinc-400 mt-0.5">{inspectedLead.jobTitle}</div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="text-slate-500">Direct Reach-Out Details</div>
+                        <div className="text-zinc-400">Direct Reach-Out Details</div>
                         {inspectedLead.businessEmail ? (
                           <div className="flex items-center gap-2">
-                            <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                             <a
                               href={`mailto:${inspectedLead.businessEmail}`}
-                              className="font-mono text-violet-700 hover:underline truncate"
+                              className="font-mono text-[#9EFF00] hover:underline truncate"
                             >
                               {inspectedLead.businessEmail}
                             </a>
@@ -2584,24 +2584,24 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                                 void handleCopyEmail(inspectedLead.id, inspectedLead.businessEmail)
                               }
                               title="Copy email"
-                              className="text-slate-400 hover:text-slate-700 shrink-0"
+                              className="text-zinc-500 hover:text-zinc-100 shrink-0"
                             >
                               {copiedEmailId === inspectedLead.id ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
                             </button>
                           </div>
                         ) : (
-                          <div className="text-slate-400">
+                          <div className="text-zinc-500">
                             No direct email yet — use LinkedIn or Find Decision Maker above.
                           </div>
                         )}
 
                         {intel.phone && (
-                          <div className="flex items-center gap-2 text-slate-700 font-mono">
-                            <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <div className="flex items-center gap-2 text-zinc-200 font-mono">
+                            <Phone className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                             <span>{intel.phone}</span>
                           </div>
                         )}
@@ -2612,15 +2612,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   {/* 4. Reason Why This Is a Potential Lead */}
                   <div className="px-6 py-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <Target className="w-3.5 h-3.5 text-violet-700" />
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        <Target className="w-3.5 h-3.5 text-[#9EFF00]" />
                         <span>Why This Is a Potential Lead</span>
                       </div>
                       <button
                         type="button"
                         disabled={scoringLeadId === inspectedLead.id}
                         onClick={() => void handleAIScore(inspectedLead)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:underline disabled:opacity-50 whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#9EFF00] hover:underline disabled:opacity-50 whitespace-nowrap"
                       >
                         {scoringLeadId === inspectedLead.id ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -2631,24 +2631,24 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       </button>
                     </div>
 
-                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">
+                    <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap break-words">
                       {intel.leadReason}
                     </p>
 
                     {cardAiRationale && (
-                      <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="pt-2 border-t border-[#1f1f1f] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-0.5">
-                          <div className="text-xs font-semibold text-violet-900 font-mono tabular-nums">
+                          <div className="text-xs font-semibold text-[#d8ff8a] font-mono tabular-nums">
                             AI Fit Check: {cardAiRationale.score}/100 ({cardAiRationale.recommendedStatus})
                           </div>
-                          <p className="text-xs text-slate-600 leading-relaxed">
+                          <p className="text-xs text-zinc-400 leading-relaxed">
                             {cardAiRationale.rationale}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={applyAIScore}
-                          className="px-3 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap shrink-0"
+                          className="px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap shrink-0"
                         >
                           Apply Score
                         </button>
@@ -2658,15 +2658,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 </div>
 
                 {/* Card Footer */}
-                <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="px-6 py-3.5 border-t border-[#232323] bg-[#151515] flex flex-wrap items-center justify-between gap-2 shrink-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => toggleLeadSelection(inspectedLead.id)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                         selectedSet.has(inspectedLead.id)
-                          ? 'border-violet-600 bg-violet-50 text-violet-900'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-[#9EFF00] bg-[#9EFF00]/10 text-[#d8ff8a]'
+                          : 'border-[#303030] bg-[#111111] text-zinc-200 hover:bg-[#1a1a1a]'
                       }`}
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -2676,7 +2676,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => openEditModal(inspectedLead)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -2686,7 +2686,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleRemoveLeadFromActiveList(activeList, inspectedLead)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 bg-white border border-slate-300 hover:bg-red-50 rounded-lg whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 bg-[#111111] border border-[#303030] hover:bg-red-500/15 rounded-lg whitespace-nowrap"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Remove from List</span>
@@ -2697,7 +2697,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openTransferModal(inspectedLead)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 rounded-lg whitespace-nowrap"
                       >
                         <Building2 className="w-3.5 h-3.5" />
                         <span>To Client</span>
@@ -2713,7 +2713,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         setInspectedLeadId('');
                         onDraftOutreachForLead(target);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
                     >
                       <MailCheck className="w-3.5 h-3.5" />
                       <span>Draft Outreach</span>
@@ -2721,7 +2721,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => openOutreachModal([inspectedLead])}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap"
                     >
                       <ListPlus className="w-3.5 h-3.5" />
                       <span>Add to List</span>
@@ -2736,17 +2736,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       {/* Edit Lead Modal */}
       {modalOpen && editingLead && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-              <h2 className="text-base font-semibold text-slate-900">Edit Lead</h2>
+          <div className="w-full max-w-2xl bg-[#111111] border border-[#232323] rounded-xl shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between shrink-0">
+              <h2 className="text-base font-semibold text-white">Edit Lead</h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2755,7 +2755,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               <div className="grid sm:grid-cols-2 gap-4">
                 {!editingLead && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-zinc-200 mb-1">
                       Client Assignment
                     </label>
                     <select
@@ -2764,7 +2764,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         setClientId(e.target.value);
                         setCampaignId('');
                       }}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                      className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                     >
                       <option value="">Direct Prospect (No Client Yet)</option>
                       {clients.map((c) => (
@@ -2777,13 +2777,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Campaign (Optional)
                   </label>
                   <select
                     value={campaignId}
                     onChange={(e) => setCampaignId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                   >
                     <option value="">Unassigned</option>
                     {campaigns
@@ -2799,7 +2799,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Company Name *
                   </label>
                   <input
@@ -2808,11 +2808,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.COMPANY_NAME}
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Company Website
                   </label>
                   <div className="flex gap-2">
@@ -2822,14 +2822,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
                       placeholder="https://..."
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                     <button
                       type="button"
                       disabled={modalLookupLoading || (!website.trim() && !companyName.trim())}
                       onClick={handleModalLookupContact}
                       title="Scan website & public sources for individual/role email & LinkedIn People"
-                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg disabled:opacity-50 shrink-0 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 border border-[#9EFF00]/25 rounded-lg disabled:opacity-50 shrink-0 whitespace-nowrap"
                     >
                       {modalLookupLoading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2844,7 +2844,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Contact Name *
                   </label>
                   <input
@@ -2853,11 +2853,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.CONTACT_NAME}
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Job Title *
                   </label>
                   <input
@@ -2866,14 +2866,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.JOB_TITLE}
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Individual or Role Company Email
                   </label>
                   <input
@@ -2882,11 +2882,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     value={businessEmail}
                     onChange={(e) => setBusinessEmail(e.target.value)}
                     placeholder="name@company.com or founders@company.com"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Personal LinkedIn URL (/in/...)
                   </label>
                   <input
@@ -2895,14 +2895,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     value={linkedInUrl}
                     onChange={(e) => setLinkedInUrl(e.target.value)}
                     placeholder="https://www.linkedin.com/in/username"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Industry *
                   </label>
                   <input
@@ -2911,11 +2911,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.INDUSTRY}
                     value={industry}
                     onChange={(e) => setIndustry(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Location *
                   </label>
                   <input
@@ -2925,14 +2925,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="City, Country"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Qualification Score (0-100)
                   </label>
                   <input
@@ -2941,15 +2941,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     max={100}
                     value={qualificationScore}
                     onChange={(e) => setQualificationScore(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono tabular-nums"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg font-mono tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Status</label>
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">Status</label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as LeadStatus)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                   >
                     {LEAD_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -2959,13 +2959,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Data Origin
                   </label>
                   <select
                     value={dataOrigin}
                     onChange={(e) => setDataOrigin(e.target.value as LeadDataOrigin)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                   >
                     <option value="manual">Manual Entry</option>
                     <option value="verified">Verified Prospect</option>
@@ -2975,13 +2975,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+                <label className="block text-xs font-medium text-zinc-200 mb-1">Notes</label>
                 <textarea
                   rows={2}
                   maxLength={LIMITS.LEAD_NOTES}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
@@ -2989,14 +2989,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a] whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-60 whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60 whitespace-nowrap"
                 >
                   {saving ? 'Saving...' : editingLead ? 'Save Changes' : 'Add Lead'}
                 </button>
@@ -3009,31 +3009,31 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       {/* Transfer Positive Lead to Client Modal */}
       {transferLead && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="w-full max-w-lg bg-[#111111] border border-[#232323] rounded-xl shadow-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-white">
                   Transfer Positive Lead to Client
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Creates a new Client account from {transferLead.companyName} and marks this lead as Converted.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setTransferLead(null)}
-                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleConfirmTransfer} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Client Company Name *
                 </label>
                 <input
@@ -3042,13 +3042,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   maxLength={LIMITS.COMPANY_NAME}
                   value={transferCompany}
                   onChange={(e) => setTransferCompany(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Website
                   </label>
                   <input
@@ -3056,11 +3056,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.WEBSITE}
                     value={transferWebsite}
                     onChange={(e) => setTransferWebsite(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Industry *
                   </label>
                   <input
@@ -3069,13 +3069,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     maxLength={LIMITS.INDUSTRY}
                     value={transferIndustry}
                     onChange={(e) => setTransferIndustry(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Product / Service Overview *
                 </label>
                 <textarea
@@ -3084,12 +3084,12 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   maxLength={LIMITS.PRODUCT_SERVICE}
                   value={transferProductService}
                   onChange={(e) => setTransferProductService(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Target Market &amp; Primary Contact *
                 </label>
                 <textarea
@@ -3098,7 +3098,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   maxLength={LIMITS.TARGET_MARKET}
                   value={transferTargetMarket}
                   onChange={(e) => setTransferTargetMarket(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
@@ -3106,14 +3106,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setTransferLead(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-4 py-2 text-sm font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={transferring}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg disabled:opacity-60 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60 whitespace-nowrap"
                 >
                   {transferring && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>{transferring ? 'Transferring...' : 'Transfer to Client Page'}</span>
@@ -3132,7 +3132,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             <div
               onClick={(e) => e.stopPropagation()}
               style={{ top: rowMenuState.top, right: rowMenuState.right }}
-              className="fixed z-50 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5"
+              className="fixed z-50 w-52 bg-[#111111] border border-[#232323] rounded-xl shadow-lg py-1.5"
             >
               <button
                 type="button"
@@ -3140,15 +3140,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setRowMenuState(null);
                   setInspectedLeadId(targetLead.id);
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-50 flex items-center gap-2"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-100 hover:bg-[#1a1a1a] flex items-center gap-2"
               >
-                <Target className="w-3.5 h-3.5 text-violet-700" />
+                <Target className="w-3.5 h-3.5 text-[#9EFF00]" />
                 <span>Open Lead Card</span>
               </button>
               <button
                 type="button"
                 onClick={() => openOutreachModal([targetLead])}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-violet-800 hover:bg-violet-50 flex items-center gap-2"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-[#9EFF00] hover:bg-[#9EFF00]/12 flex items-center gap-2"
               >
                 <ListPlus className="w-3.5 h-3.5" />
                 <span>Add to Outreach List</span>
@@ -3159,7 +3159,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setRowMenuState(null);
                   onDraftOutreachForLead(targetLead);
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2"
               >
                 <MailCheck className="w-3.5 h-3.5" />
                 <span>Quick Outreach Draft</span>
@@ -3171,7 +3171,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setRowMenuState(null);
                   void handleRowLookupContact(targetLead);
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-50"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2 disabled:opacity-50"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>Scan Contact Info</span>
@@ -3183,9 +3183,9 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setRowMenuState(null);
                   void handleAIScore(targetLead);
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-50"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2 disabled:opacity-50"
               >
-                <Sparkles className="w-3.5 h-3.5 text-violet-700" />
+                <Sparkles className="w-3.5 h-3.5 text-[#9EFF00]" />
                 <span>AI Score Fit</span>
               </button>
               <button
@@ -3194,7 +3194,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   setRowMenuState(null);
                   openEditModal(targetLead);
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span>Edit Contact</span>
@@ -3206,13 +3206,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     setRowMenuState(null);
                     openTransferModal(targetLead);
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2"
+                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-emerald-400 hover:bg-emerald-50 flex items-center gap-2"
                 >
                   <Building2 className="w-3.5 h-3.5" />
                   <span>Transfer to Client</span>
                 </button>
               )}
-              <div className="my-1 border-t border-slate-100" />
+              <div className="my-1 border-t border-[#1f1f1f]" />
               {activeList && (
                 <button
                   type="button"
@@ -3220,7 +3220,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     setRowMenuState(null);
                     void handleRemoveLeadFromActiveList(activeList, targetLead);
                   }}
-                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Remove from List</span>
@@ -3240,7 +3240,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     );
                   }
                 }}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-2"
+                className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-400 hover:bg-red-500/15 flex items-center gap-2"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Lead</span>
@@ -3252,17 +3252,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       {/* Add to Outreach List Modal */}
       {outreachModalLeads && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="w-full max-w-md bg-[#111111] border border-[#232323] rounded-xl shadow-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-white">
                   Add to Outreach List
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+                <p className="text-xs text-zinc-400 mt-0.5 font-mono tabular-nums">
                   {outreachModalLeads.length} contact
                   {outreachModalLeads.length === 1 ? '' : 's'} selected
                 </p>
@@ -3270,7 +3270,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setOutreachModalLeads(null)}
-                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3279,11 +3279,11 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
             <div className="p-6 space-y-4">
               {outreachLists.length === 0 ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-zinc-400">
                     No outreach lists yet. Create your first list with a name to save these contacts for outreach.
                   </p>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-zinc-200 mb-1">
                       List Name *
                     </label>
                     <input
@@ -3293,13 +3293,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       value={newOutreachListName}
                       onChange={(e) => setNewOutreachListName(e.target.value)}
                       placeholder="e.g., Q1 E-Commerce Founders"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                      className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="text-xs font-medium text-slate-700">
+                  <div className="text-xs font-medium text-zinc-200">
                     Choose a list or create a new one
                   </div>
                   <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
@@ -3320,15 +3320,15 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           }}
                           className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors flex items-center justify-between gap-3 ${
                             isPicked
-                              ? 'border-violet-600 bg-violet-50/70'
-                              : 'border-slate-200 hover:bg-slate-50'
+                              ? 'border-[#9EFF00] bg-[#9EFF00]/10'
+                              : 'border-[#232323] hover:bg-[#1a1a1a]'
                           }`}
                         >
                           <div className="min-w-0">
-                            <div className="text-sm font-medium text-slate-900 truncate">
+                            <div className="text-sm font-medium text-white truncate">
                               {list.name}
                             </div>
-                            <div className="text-xs text-slate-500 font-mono tabular-nums mt-0.5">
+                            <div className="text-xs text-zinc-400 font-mono tabular-nums mt-0.5">
                               {list.leadIds.length} contact{list.leadIds.length === 1 ? '' : 's'}
                               {newAdditions < outreachModalLeads.length
                                 ? ` · ${outreachModalLeads.length - newAdditions} already added`
@@ -3338,8 +3338,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                           <div
                             className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
                               isPicked
-                                ? 'border-violet-700 bg-violet-700 text-white'
-                                : 'border-slate-300'
+                                ? 'border-[#9EFF00] bg-[#9EFF00] text-black'
+                                : 'border-[#303030]'
                             }`}
                           >
                             {isPicked && <Check className="w-2.5 h-2.5" />}
@@ -3353,19 +3353,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       onClick={() => setOutreachModalMode('create')}
                       className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors flex items-center justify-between gap-3 ${
                         outreachModalMode === 'create'
-                          ? 'border-violet-600 bg-violet-50/70'
-                          : 'border-dashed border-slate-300 hover:bg-slate-50'
+                          ? 'border-[#9EFF00] bg-[#9EFF00]/10'
+                          : 'border-dashed border-[#303030] hover:bg-[#1a1a1a]'
                       }`}
                     >
-                      <div className="flex items-center gap-2 text-sm font-medium text-violet-800">
+                      <div className="flex items-center gap-2 text-sm font-medium text-[#9EFF00]">
                         <FolderPlus className="w-4 h-4" />
                         <span>Create New Outreach List</span>
                       </div>
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
                           outreachModalMode === 'create'
-                            ? 'border-violet-700 bg-violet-700 text-white'
-                            : 'border-slate-300'
+                            ? 'border-[#9EFF00] bg-[#9EFF00] text-black'
+                            : 'border-[#303030]'
                         }`}
                       >
                         {outreachModalMode === 'create' && <Check className="w-2.5 h-2.5" />}
@@ -3375,7 +3375,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
                   {outreachModalMode === 'create' && (
                     <div className="pt-1">
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-zinc-200 mb-1">
                         New List Name *
                       </label>
                       <input
@@ -3385,7 +3385,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         value={newOutreachListName}
                         onChange={(e) => setNewOutreachListName(e.target.value)}
                         placeholder="e.g., SaaS Operations Leaders"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                        className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                       />
                     </div>
                   )}
@@ -3397,7 +3397,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   type="button"
                   disabled={savingOutreachList}
                   onClick={() => setOutreachModalLeads(null)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-3.5 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a]"
                 >
                   Cancel
                 </button>
@@ -3405,7 +3405,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   type="button"
                   disabled={savingOutreachList}
                   onClick={() => void handleSaveToOutreachList(false)}
-                  className="px-3.5 py-2 text-xs font-medium text-violet-800 bg-violet-50 border border-violet-200 hover:bg-violet-100 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                  className="px-3.5 py-2 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 border border-[#9EFF00]/25 hover:bg-[#9EFF00]/20 rounded-lg disabled:opacity-50 whitespace-nowrap"
                 >
                   {savingOutreachList ? 'Saving...' : 'Add & Stay'}
                 </button>
@@ -3413,7 +3413,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   type="button"
                   disabled={savingOutreachList}
                   onClick={() => void handleSaveToOutreachList(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 whitespace-nowrap"
                 >
                   <span>{savingOutreachList ? 'Saving...' : 'Add & Open Outreach'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -3426,22 +3426,22 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       {/* Import Leads (CSV) Modal */}
       {importModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-3xl bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden max-h-[92vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+          <div className="w-full max-w-3xl bg-[#111111] border border-[#232323] rounded-xl shadow-lg overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between shrink-0">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">Import Leads from CSV</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-base font-semibold text-white">Import Leads from CSV</h2>
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Upload a CSV file, verify column mapping, and batch-import contacts.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3464,8 +3464,8 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                     }}
                     className={`block border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors ${
                       isDraggingCsv
-                        ? 'border-violet-600 bg-violet-50/70'
-                        : 'border-slate-300 hover:border-violet-400 hover:bg-slate-50/60'
+                        ? 'border-[#9EFF00] bg-[#9EFF00]/10'
+                        : 'border-[#303030] hover:border-[#9EFF00]/55 hover:bg-[#1a1a1a]'
                     }`}
                   >
                     <input
@@ -3478,21 +3478,21 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       }}
                       className="hidden"
                     />
-                    <FileSpreadsheet className="w-9 h-9 text-violet-700 mx-auto" />
-                    <div className="mt-3 text-sm font-semibold text-slate-900">
+                    <FileSpreadsheet className="w-9 h-9 text-[#9EFF00] mx-auto" />
+                    <div className="mt-3 text-sm font-semibold text-white">
                       Drop your CSV file here, or click to browse
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">
+                    <div className="mt-1 text-xs text-zinc-400">
                       Supports comma, semicolon, or tab-separated CSV exports.
                     </div>
                   </label>
 
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Need a starting format?</span>
                     <button
                       type="button"
                       onClick={handleDownloadCsvTemplate}
-                      className="inline-flex items-center gap-1.5 font-medium text-violet-700 hover:underline"
+                      className="inline-flex items-center gap-1.5 font-medium text-[#9EFF00] hover:underline"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download CSV Template</span>
@@ -3501,19 +3501,19 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-[#151515] border border-[#232323] rounded-lg px-4 py-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <FileSpreadsheet className="w-4 h-4 text-violet-700 shrink-0" />
+                      <FileSpreadsheet className="w-4 h-4 text-[#9EFF00] shrink-0" />
                       <div className="text-xs truncate">
-                        <span className="font-semibold text-slate-900">{csvFileName}</span>
-                        <span className="text-slate-500 font-mono tabular-nums">
+                        <span className="font-semibold text-white">{csvFileName}</span>
+                        <span className="text-zinc-400 font-mono tabular-nums">
                           {' '}
                           · {mappedCsvLeads.length} valid contact
                           {mappedCsvLeads.length === 1 ? '' : 's'}
                         </span>
                       </div>
                     </div>
-                    <label className="text-xs font-medium text-violet-700 hover:underline cursor-pointer shrink-0">
+                    <label className="text-xs font-medium text-[#9EFF00] hover:underline cursor-pointer shrink-0">
                       <input
                         type="file"
                         accept=".csv,text/csv"
@@ -3530,7 +3530,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
                   {/* Column Mapping */}
                   <div className="space-y-2.5">
-                    <div className="text-xs font-semibold text-slate-700">Column Mapping</div>
+                    <div className="text-xs font-semibold text-zinc-200">Column Mapping</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {(
                         [
@@ -3547,7 +3547,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         ] as Array<[keyof CsvMapping, string]>
                       ).map(([fieldKey, label]) => (
                         <div key={fieldKey}>
-                          <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                             {label}
                           </label>
                           <select
@@ -3557,7 +3557,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                                 prev ? { ...prev, [fieldKey]: Number(e.target.value) } : prev
                               )
                             }
-                            className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#303030] rounded-lg bg-[#111111]"
                           >
                             <option value={-1}>Skip / Not in CSV</option>
                             {csvHeaders.map((header, idx) => (
@@ -3574,13 +3574,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   {/* Optional Client & Outreach List Assignment */}
                   <div className="grid sm:grid-cols-2 gap-3 pt-1">
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-zinc-200 mb-1">
                         Client Assignment (Optional)
                       </label>
                       <select
                         value={importClientId}
                         onChange={(e) => setImportClientId(e.target.value)}
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                        className="w-full px-3 py-2 text-xs border border-[#303030] rounded-lg bg-[#111111]"
                       >
                         <option value="">Direct Prospect</option>
                         {clients.map((c) => (
@@ -3591,13 +3591,13 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-zinc-200 mb-1">
                         Add to Outreach List (Optional)
                       </label>
                       <select
                         value={importOutreachChoice}
                         onChange={(e) => setImportOutreachChoice(e.target.value)}
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                        className="w-full px-3 py-2 text-xs border border-[#303030] rounded-lg bg-[#111111]"
                       >
                         <option value="none">Save to Leads only</option>
                         {outreachLists.map((list) => (
@@ -3612,7 +3612,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
                   {importOutreachChoice === '__create__' && (
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-zinc-200 mb-1">
                         New Outreach List Name *
                       </label>
                       <input
@@ -3622,21 +3622,21 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                         value={importNewListName}
                         onChange={(e) => setImportNewListName(e.target.value)}
                         placeholder="e.g., Imported Q1 Prospects"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                        className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                       />
                     </div>
                   )}
 
                   {/* Preview Table */}
                   {mappedCsvLeads.length > 0 && (
-                    <div className="border border-slate-200 rounded-lg overflow-hidden">
-                      <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-medium text-slate-500">
+                    <div className="border border-[#232323] rounded-lg overflow-hidden">
+                      <div className="px-3.5 py-2 bg-[#151515] border-b border-[#232323] text-[11px] font-medium text-zinc-400">
                         Preview (first {Math.min(5, mappedCsvLeads.length)} of{' '}
                         {mappedCsvLeads.length} rows)
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="border-b border-slate-100 text-slate-500">
+                          <thead className="border-b border-[#1f1f1f] text-zinc-400">
                             <tr>
                               <th className="py-2 px-3">Contact</th>
                               <th className="py-2 px-3">Company</th>
@@ -3644,20 +3644,20 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                               <th className="py-2 px-3">Market</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100">
+                          <tbody className="divide-y divide-[#1e1e1e]">
                             {mappedCsvLeads.slice(0, 5).map((item, idx) => (
                               <tr key={idx}>
                                 <td className="py-2 px-3">
-                                  <div className="font-medium text-slate-900">
+                                  <div className="font-medium text-white">
                                     {item.contactName}
                                   </div>
-                                  <div className="text-[11px] text-slate-500">{item.jobTitle}</div>
+                                  <div className="text-[11px] text-zinc-400">{item.jobTitle}</div>
                                 </td>
-                                <td className="py-2 px-3 text-slate-700">{item.companyName}</td>
-                                <td className="py-2 px-3 font-mono text-slate-600">
+                                <td className="py-2 px-3 text-zinc-200">{item.companyName}</td>
+                                <td className="py-2 px-3 font-mono text-zinc-400">
                                   {item.businessEmail || '—'}
                                 </td>
-                                <td className="py-2 px-3 text-slate-500">
+                                <td className="py-2 px-3 text-zinc-400">
                                   {item.industry} · {item.location}
                                 </td>
                               </tr>
@@ -3675,14 +3675,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   type="button"
                   disabled={importingCsv}
                   onClick={() => setImportModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-4 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={importingCsv || mappedCsvLeads.length === 0}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50"
                 >
                   {importingCsv ? (
                     <>
@@ -3708,22 +3708,22 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
       {/* Create New List Modal */}
       {createListModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="w-full max-w-md bg-[#111111] border border-[#232323] rounded-xl shadow-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">Create New Lead List</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-base font-semibold text-white">Create New Lead List</h2>
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Organize prospects into a dedicated list for browsing and outreach.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCreateListModalOpen(false)}
-                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3731,7 +3731,7 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
 
             <form onSubmit={handleCreateStandaloneList} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   List Name *
                 </label>
                 <input
@@ -3742,17 +3742,17 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   value={createListName}
                   onChange={(e) => setCreateListName(e.target.value)}
                   placeholder="e.g., US Shopify Beauty Brands"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                 />
               </div>
 
               {selectedLeadIds.length > 0 && (
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={createListWithSelected}
                     onChange={(e) => setCreateListWithSelected(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600"
+                    className="h-4 w-4 rounded border-[#303030] text-[#9EFF00] focus:ring-[#9EFF00]"
                   />
                   <span>
                     Include {selectedLeadIds.length} currently selected contact
@@ -3766,14 +3766,14 @@ export const LeadsView: React.FC<LeadsViewProps> = ({
                   type="button"
                   disabled={creatingList}
                   onClick={() => setCreateListModalOpen(false)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-3.5 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingList}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 whitespace-nowrap"
                 >
                   {creatingList ? 'Creating...' : 'Create List'}
                 </button>

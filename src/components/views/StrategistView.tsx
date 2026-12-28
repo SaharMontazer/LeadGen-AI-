@@ -220,15 +220,15 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Generation Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="bg-[#111111] border border-[#232323] rounded-xl p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="flex-1 max-w-xl">
-          <label className="block text-xs font-medium text-slate-700 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-200 mb-1.5">
             Select Client Onboarding Brief to Analyze with Gemini
           </label>
           <select
             value={selectedSubmissionId}
             onChange={(e) => setSelectedSubmissionId(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-violet-600"
+            className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111] focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
           >
             {submissions.length === 0 ? (
               <option value="">No onboarding briefs found — complete Onboarding first</option>
@@ -246,7 +246,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
           type="button"
           disabled={generating || submissions.length === 0}
           onClick={handleGenerate}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg transition-colors disabled:opacity-60 whitespace-nowrap shrink-0"
         >
           {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />}
           <span>{generating ? 'Analyzing with Gemini...' : 'Generate AI Strategy'}</span>
@@ -255,31 +255,31 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Saved Strategies Sidebar */}
-        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+        <div className="lg:col-span-4 bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#232323] bg-[#151515] text-xs font-medium text-zinc-400">
             Saved Strategy Reports ({visibleStrategies.length})
           </div>
           {visibleStrategies.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500 text-center">
+            <div className="p-6 text-sm text-zinc-400 text-center">
               Generated and saved strategies will appear here.
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-[#1e1e1e]">
               {visibleStrategies.map((s) => {
                 const selected = !unsavedGenerated && activeStrategyId === s.id;
                 return (
                   <li
                     key={s.id}
                     className={`px-5 py-3.5 flex items-start justify-between gap-2 cursor-pointer transition-colors ${
-                      selected ? 'bg-violet-50/70' : 'hover:bg-slate-50'
+                      selected ? 'bg-[#9EFF00]/10' : 'hover:bg-[#1a1a1a]'
                     }`}
                     onClick={() => loadStrategyIntoState(s)}
                   >
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-slate-900 line-clamp-2">
+                      <div className="text-sm font-medium text-white line-clamp-2">
                         {s.title}
                       </div>
-                      <div className="text-xs text-slate-500 mt-1">
+                      <div className="text-xs text-zinc-400 mt-1">
                         {clientMap.get(s.clientId) ?? 'Client'} · {s.dataOrigin.toUpperCase()}
                       </div>
                     </div>
@@ -290,7 +290,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                         handleDelete(s);
                       }}
                       aria-label="Delete strategy"
-                      className="p-1 text-slate-400 hover:text-red-600 rounded shrink-0"
+                      className="p-1 text-zinc-500 hover:text-red-300 rounded shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -302,21 +302,21 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
         </div>
 
         {/* Strategy Report Workspace */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
+        <div className="lg:col-span-8 bg-[#111111] border border-[#232323] rounded-xl p-6 sm:p-8">
           {!hasReport ? (
             <div className="py-12 text-center">
-              <Compass className="w-8 h-8 text-slate-400 mx-auto" />
-              <h3 className="mt-3 text-base font-semibold text-slate-900">
+              <Compass className="w-8 h-8 text-zinc-500 mx-auto" />
+              <h3 className="mt-3 text-base font-semibold text-white">
                 No Strategy Selected
               </h3>
-              <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
+              <p className="mt-1 text-sm text-zinc-400 max-w-md mx-auto">
                 Choose an onboarding brief above and click Generate AI Strategy to produce a structured ICP and campaign report.
               </p>
             </div>
           ) : (
             <div className="space-y-6">
               {/* Report Header */}
-              <div className="pb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="pb-5 border-b border-[#232323] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   {isEditing || unsavedGenerated ? (
                     <input
@@ -324,12 +324,12 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       maxLength={LIMITS.STRATEGY_TITLE}
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full text-lg font-semibold text-slate-950 px-3 py-1.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                      className="w-full text-lg font-semibold text-white px-3 py-1.5 border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                     />
                   ) : (
-                    <h2 className="text-xl font-semibold text-slate-950 text-balance">{title}</h2>
+                    <h2 className="text-xl font-semibold text-white text-balance">{title}</h2>
                   )}
-                  <div className="mt-1.5 text-xs text-slate-500">
+                  <div className="mt-1.5 text-xs text-zinc-400">
                     {clientMap.get(draftClientId) ?? 'Client'}
                     {unsavedGenerated ? ' · Draft (Unsaved)' : ' · Saved in Firestore'}
                   </div>
@@ -340,7 +340,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditing((prev) => !prev)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a] whitespace-nowrap"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>{isEditing ? 'Cancel Edit' : 'Edit Strategy'}</span>
@@ -352,7 +352,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       type="button"
                       disabled={saving}
                       onClick={handleSave}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-60 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60 whitespace-nowrap"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>{saving ? 'Saving...' : 'Save Strategy'}</span>
@@ -363,7 +363,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onCreateCampaignFromStrategy(activeSavedStrategy)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#1e1e1e] hover:bg-[#2b2b2b] rounded-lg whitespace-nowrap"
                     >
                       <span>Create Campaign</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -375,24 +375,24 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
               {/* Section 1 & 2 */}
               <div className="space-y-5">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">01. Business Analysis</h3>
+                  <h3 className="text-xs font-semibold text-zinc-400">01. Business Analysis</h3>
                   {isEditing || unsavedGenerated ? (
                     <textarea
                       rows={4}
                       maxLength={LIMITS.BUSINESS_ANALYSIS}
                       value={businessAnalysis}
                       onChange={(e) => setBusinessAnalysis(e.target.value)}
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                     />
                   ) : (
-                    <p className="mt-2 text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                    <p className="mt-2 text-sm text-zinc-100 leading-relaxed whitespace-pre-line">
                       {businessAnalysis}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">
+                  <h3 className="text-xs font-semibold text-zinc-400">
                     02. Ideal Customer Profile (ICP)
                   </h3>
                   {isEditing || unsavedGenerated ? (
@@ -401,10 +401,10 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       maxLength={LIMITS.ICP_NARRATIVE}
                       value={idealCustomerProfile}
                       onChange={(e) => setIdealCustomerProfile(e.target.value)}
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                     />
                   ) : (
-                    <p className="mt-2 text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                    <p className="mt-2 text-sm text-zinc-100 leading-relaxed whitespace-pre-line">
                       {idealCustomerProfile}
                     </p>
                   )}
@@ -412,19 +412,19 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
               </div>
 
               {/* Structured Grid */}
-              <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+              <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t border-[#232323]">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">03. Target Industries</h3>
+                  <h3 className="text-xs font-semibold text-zinc-400">03. Target Industries</h3>
                   {isEditing || unsavedGenerated ? (
                     <textarea
                       rows={4}
                       value={targetIndustriesText}
                       onChange={(e) => setTargetIndustriesText(e.target.value)}
                       placeholder="One industry per line"
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                   ) : (
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-800 list-disc list-inside">
+                    <ul className="mt-2 space-y-1.5 text-sm text-zinc-100 list-disc list-inside">
                       {linesToArray(targetIndustriesText).map((item, i) => (
                         <li key={i}>{item}</li>
                       ))}
@@ -433,7 +433,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">
+                  <h3 className="text-xs font-semibold text-zinc-400">
                     04. Company Size Recommendations
                   </h3>
                   {isEditing || unsavedGenerated ? (
@@ -442,27 +442,27 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       maxLength={LIMITS.COMPANY_SIZE_REC}
                       value={companySizeRecommendations}
                       onChange={(e) => setCompanySizeRecommendations(e.target.value)}
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                   ) : (
-                    <p className="mt-2 text-sm text-slate-800 leading-relaxed">
+                    <p className="mt-2 text-sm text-zinc-100 leading-relaxed">
                       {companySizeRecommendations}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">05. Geographic Targeting</h3>
+                  <h3 className="text-xs font-semibold text-zinc-400">05. Geographic Targeting</h3>
                   {isEditing || unsavedGenerated ? (
                     <textarea
                       rows={4}
                       value={geographicTargetingText}
                       onChange={(e) => setGeographicTargetingText(e.target.value)}
                       placeholder="One region per line"
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                   ) : (
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-800 list-disc list-inside">
+                    <ul className="mt-2 space-y-1.5 text-sm text-zinc-100 list-disc list-inside">
                       {linesToArray(geographicTargetingText).map((item, i) => (
                         <li key={i}>{item}</li>
                       ))}
@@ -471,7 +471,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">
+                  <h3 className="text-xs font-semibold text-zinc-400">
                     06. Decision-Maker Job Titles
                   </h3>
                   {isEditing || unsavedGenerated ? (
@@ -480,10 +480,10 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       value={decisionMakerJobTitlesText}
                       onChange={(e) => setDecisionMakerJobTitlesText(e.target.value)}
                       placeholder="One title per line"
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                   ) : (
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-800 list-disc list-inside">
+                    <ul className="mt-2 space-y-1.5 text-sm text-zinc-100 list-disc list-inside">
                       {linesToArray(decisionMakerJobTitlesText).map((item, i) => (
                         <li key={i}>{item}</li>
                       ))}
@@ -492,7 +492,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">
+                  <h3 className="text-xs font-semibold text-zinc-400">
                     07. Customer Pain Points
                   </h3>
                   {isEditing || unsavedGenerated ? (
@@ -501,10 +501,10 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       value={customerPainPointsText}
                       onChange={(e) => setCustomerPainPointsText(e.target.value)}
                       placeholder="One pain point per line"
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                   ) : (
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-800 list-disc list-inside">
+                    <ul className="mt-2 space-y-1.5 text-sm text-zinc-100 list-disc list-inside">
                       {linesToArray(customerPainPointsText).map((item, i) => (
                         <li key={i}>{item}</li>
                       ))}
@@ -513,7 +513,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">
+                  <h3 className="text-xs font-semibold text-zinc-400">
                     08. Lead Qualification Criteria
                   </h3>
                   {isEditing || unsavedGenerated ? (
@@ -522,10 +522,10 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                       value={leadQualificationCriteriaText}
                       onChange={(e) => setLeadQualificationCriteriaText(e.target.value)}
                       placeholder="One criterion per line"
-                      className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                     />
                   ) : (
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-800 list-disc list-inside">
+                    <ul className="mt-2 space-y-1.5 text-sm text-zinc-100 list-disc list-inside">
                       {linesToArray(leadQualificationCriteriaText).map((item, i) => (
                         <li key={i}>{item}</li>
                       ))}
@@ -534,8 +534,8 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200">
-                <h3 className="text-xs font-semibold text-slate-500">
+              <div className="pt-4 border-t border-[#232323]">
+                <h3 className="text-xs font-semibold text-zinc-400">
                   09. Recommended Lead Generation Channels
                 </h3>
                 {isEditing || unsavedGenerated ? (
@@ -544,20 +544,20 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                     value={recommendedLeadChannelsText}
                     onChange={(e) => setRecommendedLeadChannelsText(e.target.value)}
                     placeholder="One channel per line"
-                    className="mt-2 w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="mt-2 w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 ) : (
-                  <div className="mt-2 text-sm text-slate-800">
+                  <div className="mt-2 text-sm text-zinc-100">
                     {linesToArray(recommendedLeadChannelsText).join(' · ')}
                   </div>
                 )}
               </div>
 
-              <div className="pt-4 border-t border-slate-200">
-                <h3 className="text-xs font-semibold text-slate-500">
+              <div className="pt-4 border-t border-[#232323]">
+                <h3 className="text-xs font-semibold text-zinc-400">
                   10. Campaign Messaging Angles
                 </h3>
-                <div className="mt-3 divide-y divide-slate-200 border border-slate-200 rounded-lg">
+                <div className="mt-3 divide-y divide-[#232323] border border-[#232323] rounded-lg">
                   {campaignMessagingAngles.map((angle, idx) => (
                     <div key={idx} className="p-4 space-y-2">
                       {isEditing || unsavedGenerated ? (
@@ -571,7 +571,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                               setCampaignMessagingAngles(next);
                             }}
                             placeholder="Angle title"
-                            className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+                            className="px-3 py-1.5 text-sm border border-[#303030] rounded-lg"
                           />
                           <input
                             type="text"
@@ -582,7 +582,7 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                               setCampaignMessagingAngles(next);
                             }}
                             placeholder="Target persona"
-                            className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+                            className="px-3 py-1.5 text-sm border border-[#303030] rounded-lg"
                           />
                           <textarea
                             rows={2}
@@ -593,18 +593,18 @@ export const StrategistView: React.FC<StrategistViewProps> = ({
                               setCampaignMessagingAngles(next);
                             }}
                             placeholder="Value hook"
-                            className="sm:col-span-2 px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+                            className="sm:col-span-2 px-3 py-1.5 text-sm border border-[#303030] rounded-lg"
                           />
                         </div>
                       ) : (
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-slate-900">
+                            <span className="text-sm font-semibold text-white">
                               {angle.angleTitle}
                             </span>
-                            <span className="text-xs text-slate-500">{angle.targetPersona}</span>
+                            <span className="text-xs text-zinc-400">{angle.targetPersona}</span>
                           </div>
-                          <p className="text-sm text-slate-700 leading-relaxed">{angle.valueHook}</p>
+                          <p className="text-sm text-zinc-200 leading-relaxed">{angle.valueHook}</p>
                         </>
                       )}
                     </div>

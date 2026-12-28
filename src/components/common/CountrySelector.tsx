@@ -319,27 +319,27 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
             setOpen((prev) => !prev);
           }
         }}
-        className={`w-full min-h-[42px] px-3 py-1.5 text-sm bg-white border rounded-lg cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+        className={`w-full min-h-[42px] px-3 py-1.5 text-sm bg-[#161616] border rounded-lg cursor-pointer flex items-center justify-between gap-2 transition-colors ${
           open
-            ? 'border-violet-600 ring-2 ring-violet-600'
-            : 'border-slate-300 hover:border-slate-400'
+            ? 'border-[#9EFF00] ring-2 ring-[#9EFF00]/40'
+            : 'border-[#2c2c2c] hover:border-[#3e3e3e]'
         }`}
       >
         <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
           {selectedList.length === 0 ? (
-            <span className="text-slate-400 truncate">{placeholder}</span>
+            <span className="text-zinc-500 truncate">{placeholder}</span>
           ) : (
             selectedList.map((item) => (
               <span
                 key={item}
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-violet-50 text-violet-900 border border-violet-200 rounded-md"
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-[#9EFF00]/12 text-[#9EFF00] border border-[#9EFF00]/30 rounded-md"
               >
                 <span className="truncate max-w-[160px]">{item}</span>
                 <button
                   type="button"
                   onClick={(e) => removeItem(item, e)}
                   aria-label={`Remove ${item}`}
-                  className="text-violet-600 hover:text-violet-950 focus:outline-none"
+                  className="text-[#9EFF00]/80 hover:text-white focus:outline-none"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -348,31 +348,31 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
-            open ? 'rotate-180 text-violet-700' : ''
+          className={`w-4 h-4 text-zinc-500 shrink-0 transition-transform duration-150 ${
+            open ? 'rotate-180 text-[#9EFF00]' : ''
           }`}
         />
       </div>
 
       {open && (
-        <div className="absolute z-40 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
-          <div className="p-2 border-b border-slate-100 bg-slate-50/70">
+        <div className="absolute z-40 mt-1.5 w-full bg-[#121212] border border-[#2a2a2a] rounded-xl shadow-2xl overflow-hidden">
+          <div className="p-2 border-b border-[#232323] bg-[#0e0e0e]">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search country name..."
-                className="w-full pl-8 pr-7 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                className="w-full pl-8 pr-7 py-1.5 text-sm bg-[#181818] text-zinc-100 border border-[#2c2c2c] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]/40 focus:border-[#9EFF00]"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -385,24 +385,24 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
               <button
                 type="button"
                 onClick={() => toggleItem(GLOBAL_OPTION)}
-                className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-2 hover:bg-slate-50 ${
+                className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-2 hover:bg-[#1c1c1c] ${
                   selectedList.includes(GLOBAL_OPTION)
-                    ? 'bg-violet-50/70 text-violet-900 font-medium'
-                    : 'text-slate-700'
+                    ? 'bg-[#9EFF00]/10 text-[#9EFF00] font-medium'
+                    : 'text-zinc-300'
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
-                  <Globe className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+                  <Globe className="w-3.5 h-3.5 text-[#9EFF00] shrink-0" />
                   <span>Global (Worldwide)</span>
                 </span>
                 {selectedList.includes(GLOBAL_OPTION) && (
-                  <Check className="w-4 h-4 text-violet-700 shrink-0" />
+                  <Check className="w-4 h-4 text-[#9EFF00] shrink-0" />
                 )}
               </button>
             )}
 
             {showGlobalOption && filteredCountries.length > 0 && (
-              <div className="my-1 border-t border-slate-100" />
+              <div className="my-1 border-t border-[#232323]" />
             )}
 
             {filteredCountries.map((country) => {
@@ -414,20 +414,20 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                   key={country}
                   type="button"
                   onClick={() => toggleItem(country)}
-                  className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-2 hover:bg-slate-50 ${
+                  className={`w-full px-3 py-2 text-left text-sm flex items-center justify-between gap-2 hover:bg-[#1c1c1c] ${
                     isSelected
-                      ? 'bg-violet-50/70 text-violet-900 font-medium'
-                      : 'text-slate-700'
+                      ? 'bg-[#9EFF00]/10 text-[#9EFF00] font-medium'
+                      : 'text-zinc-300'
                   }`}
                 >
                   <span className="truncate">{country}</span>
-                  {isSelected && <Check className="w-4 h-4 text-violet-700 shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-[#9EFF00] shrink-0" />}
                 </button>
               );
             })}
 
             {filteredCountries.length === 0 && !showGlobalOption && (
-              <div className="px-3 py-2.5 text-xs text-slate-500">
+              <div className="px-3 py-2.5 text-xs text-zinc-500">
                 No matching country found.
               </div>
             )}
@@ -439,7 +439,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                   toggleItem(trimmedQuery);
                   setQuery('');
                 }}
-                className="w-full px-3 py-2 text-left text-xs font-medium text-violet-700 hover:bg-violet-50 border-t border-slate-100"
+                className="w-full px-3 py-2 text-left text-xs font-medium text-[#9EFF00] hover:bg-[#9EFF00]/10 border-t border-[#232323]"
               >
                 + Use custom location &ldquo;{trimmedQuery}&rdquo;
               </button>
@@ -447,18 +447,18 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
           </div>
 
           {selectedList.length > 0 && (
-            <div className="px-3 py-2 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+            <div className="px-3 py-2 border-t border-[#232323] bg-[#0e0e0e] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => commitSelections([])}
-                className="text-xs text-slate-500 hover:text-slate-800"
+                className="text-xs text-zinc-400 hover:text-white"
               >
                 Clear all
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="px-2.5 py-1 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-md"
+                className="px-2.5 py-1 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-md"
               >
                 Done
               </button>

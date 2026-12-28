@@ -161,26 +161,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-950 font-display tracking-tight">
+        <h2 className="text-xl font-bold text-white font-display tracking-tight">
           Workspace Settings
         </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-zinc-400 mt-0.5">
           Manage your profile, default outreach preferences, and workspace data.
         </p>
       </div>
 
       {/* User Profile & AI Config Form */}
       <form onSubmit={handleSaveSettings} className="space-y-6">
-        <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <div className="pb-3 border-b border-slate-200">
-            <h3 className="text-base font-semibold text-slate-950 font-display">User Profile</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+        <section className="bg-[#111111] border border-[#232323] rounded-xl p-6 space-y-4">
+          <div className="pb-3 border-b border-[#232323]">
+            <h3 className="text-base font-semibold text-white font-display">User Profile</h3>
+            <p className="text-xs text-zinc-400 mt-0.5">
               Personalize your workspace identity and organization details.
             </p>
           </div>
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Display Name *
               </label>
               <input
@@ -189,11 +189,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 maxLength={LIMITS.DISPLAY_NAME}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Organization / Agency
               </label>
               <input
@@ -202,11 +202,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 value={organizationName}
                 onChange={(e) => setOrganizationName(e.target.value)}
                 placeholder="Your company or consultancy"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Role Title
               </label>
               <input
@@ -215,30 +215,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 value={roleTitle}
                 onChange={(e) => setRoleTitle(e.target.value)}
                 placeholder="e.g., Growth Strategist"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
               />
             </div>
           </div>
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <div className="pb-3 border-b border-slate-200">
-            <h3 className="text-base font-semibold text-slate-950 font-display">
+        <section className="bg-[#111111] border border-[#232323] rounded-xl p-6 space-y-4">
+          <div className="pb-3 border-b border-[#232323]">
+            <h3 className="text-base font-semibold text-white font-display">
               Outreach &amp; Qualification Defaults
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-zinc-400 mt-0.5">
               Configure default tone, message length, and qualification fit threshold.
             </p>
           </div>
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Default Strategy &amp; Outreach Tone
               </label>
               <select
                 value={defaultTone}
                 onChange={(e) => setDefaultTone(e.target.value as OutreachTone)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
               >
                 <option value="Consultative">Consultative</option>
                 <option value="Direct">Direct</option>
@@ -247,13 +247,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Default Outreach Length
               </label>
               <select
                 value={defaultOutreachLength}
                 onChange={(e) => setDefaultOutreachLength(e.target.value as OutreachLength)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
               >
                 <option value="Short">Short</option>
                 <option value="Medium">Medium</option>
@@ -261,7 +261,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Qualification Score Threshold (0-100)
               </label>
               <input
@@ -270,7 +270,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 max={100}
                 value={qualificationThreshold}
                 onChange={(e) => setQualificationThreshold(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono tabular-nums"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg font-mono tabular-nums"
               />
             </div>
           </div>
@@ -278,7 +278,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-60 whitespace-nowrap"
+              className="px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60 whitespace-nowrap"
             >
               {saving ? 'Saving...' : 'Save Settings'}
             </button>
@@ -287,17 +287,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </form>
 
       {/* Account Settings */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-[#111111] border border-[#232323] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold text-slate-950 font-display">Account</h3>
-          <div className="mt-1 text-sm text-slate-600">
-            Signed in as <span className="font-medium text-slate-900">{userEmail}</span>
+          <h3 className="text-base font-semibold text-white font-display">Account</h3>
+          <div className="mt-1 text-sm text-zinc-400">
+            Signed in as <span className="font-medium text-white">{userEmail}</span>
           </div>
         </div>
         <button
           type="button"
           onClick={onSignOut}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-zinc-200 border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap shrink-0"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign Out</span>
@@ -305,10 +305,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Data Management */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <div className="pb-3 border-b border-slate-200">
-          <h3 className="text-base font-semibold text-slate-950 font-display">Data Management</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+      <section className="bg-[#111111] border border-[#232323] rounded-xl p-6 space-y-4">
+        <div className="pb-3 border-b border-[#232323]">
+          <h3 className="text-base font-semibold text-white font-display">Data Management</h3>
+          <p className="text-xs text-zinc-400 mt-0.5">
             Export workspace backups, load sample data, or reset records.
           </p>
         </div>
@@ -317,7 +317,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={handleExportWorkspace}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-zinc-200 border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
             <span>Export JSON Backup</span>
@@ -327,7 +327,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             type="button"
             disabled={seeding}
             onClick={handleLoadSample}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 rounded-lg disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 rounded-lg disabled:opacity-60 whitespace-nowrap"
           >
             <Sparkles className="w-4 h-4" />
             <span>{seeding ? 'Loading Sample Data...' : 'Load Sample Data'}</span>
@@ -336,7 +336,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={() => setConfirmMode('sample')}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-800 border border-amber-200 hover:bg-amber-50 rounded-lg whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-300 border border-amber-500/25 hover:bg-amber-50 rounded-lg whitespace-nowrap"
           >
             <Trash2 className="w-4 h-4" />
             <span>Clear Sample Data</span>
@@ -345,7 +345,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={() => setConfirmMode('all')}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-700 border border-red-200 hover:bg-red-50 rounded-lg whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-400 border border-red-500/25 hover:bg-red-500/15 rounded-lg whitespace-nowrap"
           >
             <Trash2 className="w-4 h-4" />
             <span>Reset Entire Workspace</span>

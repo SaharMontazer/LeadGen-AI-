@@ -1413,20 +1413,20 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
       {/* STAGE 1: TARGET SETUP & ICP FINDER */}
       {step === 1 && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#232323] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-950 tracking-tight font-display">
+                <h2 className="text-base font-semibold text-white tracking-tight font-display">
                   Who do you want to reach?
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Let us suggest your best audience from your business, or search directly if you already know.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={resetWizard}
-                className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap shrink-0"
+                className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white border border-[#232323] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap shrink-0"
               >
                 Start Over
               </button>
@@ -1436,7 +1436,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
               {/* Segmented Discovery Mode Switch */}
               <div className="space-y-2.5">
                 <div
-                  className="grid sm:grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl"
+                  className="grid sm:grid-cols-2 gap-1 p-1 bg-[#1a1a1a] rounded-xl"
                   role="tablist"
                   aria-label="Target discovery mode"
                 >
@@ -1447,13 +1447,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     onClick={() => setSetupMode('icp-finder')}
                     className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
                       setupMode === 'icp-finder'
-                        ? 'bg-white text-slate-950 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#111111] text-white shadow-sm'
+                        : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     <Compass
                       className={`w-4 h-4 shrink-0 ${
-                        setupMode === 'icp-finder' ? 'text-violet-700' : 'text-slate-400'
+                        setupMode === 'icp-finder' ? 'text-[#9EFF00]' : 'text-zinc-500'
                       }`}
                     />
                     <span>Find best fit ICP for my business</span>
@@ -1466,20 +1466,20 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     onClick={() => setSetupMode('target')}
                     className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
                       setupMode === 'target'
-                        ? 'bg-white text-slate-950 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#111111] text-white shadow-sm'
+                        : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     <Search
                       className={`w-4 h-4 shrink-0 ${
-                        setupMode === 'target' ? 'text-violet-700' : 'text-slate-400'
+                        setupMode === 'target' ? 'text-[#9EFF00]' : 'text-zinc-500'
                       }`}
                     />
                     <span>Find my targets</span>
                   </button>
                 </div>
 
-                <p className="text-xs text-slate-500 text-center">
+                <p className="text-xs text-zinc-400 text-center">
                   {setupMode === 'icp-finder'
                     ? "Share your website or describe what you offer, and we'll suggest your best-fit ICP segments."
                     : 'Tell us who you want to reach and we will build a checked list ready for outreach.'}
@@ -1493,11 +1493,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       <div className="flex items-center justify-between mb-1.5">
                         <label
                           htmlFor="business-website-input"
-                          className="block text-sm font-medium text-slate-900"
+                          className="block text-sm font-medium text-white"
                         >
                           Your website
                         </label>
-                        <span className="text-xs text-slate-400">Fastest option</span>
+                        <span className="text-xs text-zinc-500">Fastest option</span>
                       </div>
                       <input
                         id="business-website-input"
@@ -1506,27 +1506,27 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         value={businessWebsite}
                         onChange={(e) => setBusinessWebsite(e.target.value)}
                         placeholder="https://yourcompany.com"
-                        className="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                        className="w-full px-4 py-2.5 text-sm bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00]"
                       />
                     </div>
 
                     <div className="relative flex py-1 items-center">
-                      <div className="flex-grow border-t border-slate-200" />
-                      <span className="flex-shrink mx-3 text-xs font-medium text-slate-400">
+                      <div className="flex-grow border-t border-[#232323]" />
+                      <span className="flex-shrink mx-3 text-xs font-medium text-zinc-500">
                         or
                       </span>
-                      <div className="flex-grow border-t border-slate-200" />
+                      <div className="flex-grow border-t border-[#232323]" />
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <label
                           htmlFor="business-icp-description"
-                          className="block text-sm font-medium text-slate-900"
+                          className="block text-sm font-medium text-white"
                         >
                           What does your business do?
                         </label>
-                        <span className="text-xs text-slate-400">No website needed</span>
+                        <span className="text-xs text-zinc-500">No website needed</span>
                       </div>
                       <textarea
                         id="business-icp-description"
@@ -1535,7 +1535,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         value={businessDescription}
                         onChange={(e) => setBusinessDescription(e.target.value)}
                         placeholder="e.g. We help Shopify skincare and fashion brands increase repeat orders with email & SMS automation."
-                        className="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed resize-y"
+                        className="w-full px-4 py-2.5 text-sm bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00] leading-relaxed resize-y"
                       />
                     </div>
 
@@ -1543,7 +1543,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       <button
                         type="submit"
                         disabled={(!businessWebsite.trim() && !businessDescription.trim()) || findingIcps || runningStep1}
-                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-xl disabled:opacity-40 whitespace-nowrap shrink-0"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl disabled:opacity-40 whitespace-nowrap shrink-0"
                       >
                         {findingIcps ? (
                           <>
@@ -1561,15 +1561,15 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   </form>
 
                   {icpError && !findingIcps && (
-                    <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-red-900">
+                    <div className="p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-red-200">
                       <div className="flex items-start gap-2 min-w-0">
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                        <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                         <span className="break-words">{icpError}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleFindBestFitIcps()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg shrink-0 whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-500 rounded-lg shrink-0 whitespace-nowrap"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>Retry</span>
@@ -1580,8 +1580,8 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   {icpResult && icpResult.recommendedIcps.length > 0 && (
                     <div className="space-y-3.5 pt-2">
                       {(icpResult.siteCrawlStatus === 'failed' || icpResult.modelFallback) && (
-                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-900">
-                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl flex items-start gap-2.5 text-xs text-amber-200">
+                          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                           <div className="space-y-0.5">
                             {icpResult.siteCrawlStatus === 'failed' && (
                               <p>
@@ -1590,7 +1590,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                               </p>
                             )}
                             {icpResult.modelFallback && (
-                              <p className="text-amber-800">
+                              <p className="text-amber-300">
                                 Generated with the backup model due to temporary high demand.
                               </p>
                             )}
@@ -1609,8 +1609,8 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         return (
                           <div
                             key={`${icp.icpName}-${idx}`}
-                            className={`p-5 rounded-xl border bg-white space-y-3.5 ${
-                              idx === 0 ? 'border-violet-300' : 'border-slate-200'
+                            className={`p-5 rounded-xl border bg-[#111111] space-y-3.5 ${
+                              idx === 0 ? 'border-[#9EFF00]/40' : 'border-[#232323]'
                             }`}
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1618,25 +1618,25 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
                                   <span
                                     className={`font-semibold ${
-                                      idx === 0 ? 'text-violet-700' : 'text-slate-500'
+                                      idx === 0 ? 'text-[#9EFF00]' : 'text-zinc-400'
                                     }`}
                                   >
                                     #{idx + 1} {rankLabel}
                                   </span>
-                                  <span className="text-slate-300">·</span>
-                                  <span className="font-semibold text-emerald-700">
+                                  <span className="text-zinc-600">·</span>
+                                  <span className="font-semibold text-emerald-400">
                                     {icp.fitScore}% Fit
                                   </span>
-                                  <span className="text-slate-300">·</span>
-                                  <span className="font-sans text-slate-600">
+                                  <span className="text-zinc-600">·</span>
+                                  <span className="font-sans text-zinc-400">
                                     {icp.industry} · {icp.companySize}
                                   </span>
                                 </div>
-                                <h4 className="mt-1 text-base font-semibold text-slate-950 font-display">
+                                <h4 className="mt-1 text-base font-semibold text-white font-display">
                                   {icp.icpName}
                                 </h4>
                                 {icp.summary && (
-                                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                                  <p className="mt-1 text-xs text-zinc-400 leading-relaxed">
                                     {icp.summary}
                                   </p>
                                 )}
@@ -1647,7 +1647,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   type="button"
                                   disabled={runningStep1}
                                   onClick={() => handleLoadIcpIntoEditor(icp)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg disabled:opacity-50 whitespace-nowrap"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
                                   <span>Customize</span>
@@ -1656,7 +1656,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   type="button"
                                   disabled={runningStep1}
                                   onClick={() => void handleRunIcpDiscovery(icp, idx)}
-                                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 whitespace-nowrap"
                                 >
                                   {isLaunchingThis ? (
                                     <>
@@ -1674,34 +1674,34 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             </div>
 
                             {/* Compact 2-column hairline key-value spec grid */}
-                            <div className="pt-3 border-t border-slate-100 grid sm:grid-cols-2 gap-4 text-xs">
+                            <div className="pt-3 border-t border-[#1f1f1f] grid sm:grid-cols-2 gap-4 text-xs">
                               <div className="space-y-0.5">
-                                <div className="font-semibold text-[11px] text-slate-500">
+                                <div className="font-semibold text-[11px] text-zinc-400">
                                   Who to contact
                                 </div>
-                                <div className="font-semibold text-violet-900">
+                                <div className="font-semibold text-[#d8ff8a]">
                                   {icp.bestRoleToPitch || icp.decisionMakerTitles}
                                   {icp.secondaryRoles && icp.secondaryRoles.length > 0 && (
-                                    <span className="font-normal text-slate-500">
+                                    <span className="font-normal text-zinc-400">
                                       {' '}
                                       · Backup: {icp.secondaryRoles.join(', ')}
                                     </span>
                                   )}
                                 </div>
                                 {icp.bestRoleReason && (
-                                  <p className="text-slate-600">{icp.bestRoleReason}</p>
+                                  <p className="text-zinc-400">{icp.bestRoleReason}</p>
                                 )}
                               </div>
 
                               <div className="space-y-0.5">
-                                <div className="font-semibold text-[11px] text-slate-500">
+                                <div className="font-semibold text-[11px] text-zinc-400">
                                   Where to look &amp; buying signs
                                 </div>
-                                <div className="text-slate-800 font-medium">
+                                <div className="text-zinc-100 font-medium">
                                   {icp.recommendedLocations} · {icp.recommendedChannels.join(', ')}
                                 </div>
                                 {icp.buyingSignals.length > 0 && (
-                                  <div className="text-slate-600">
+                                  <div className="text-zinc-400">
                                     {icp.buyingSignals.slice(0, 3).join(' · ')}
                                   </div>
                                 )}
@@ -1710,17 +1710,17 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
                             {/* Suggested outreach angle */}
                             {icp.outreachAngle && (
-                              <div className="pt-3 border-t border-slate-100 bg-violet-50/55 -mx-5 -mb-5 p-4 rounded-b-xl flex items-start gap-2.5">
-                                <div className="p-1 rounded bg-violet-100 text-violet-700 shrink-0 mt-0.5">
+                              <div className="pt-3 border-t border-[#1f1f1f] bg-[#9EFF00]/8 -mx-5 -mb-5 p-4 rounded-b-xl flex items-start gap-2.5">
+                                <div className="p-1 rounded bg-[#9EFF00]/15 text-[#9EFF00] shrink-0 mt-0.5">
                                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                                   </svg>
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="text-xs font-semibold text-violet-900">
+                                  <div className="text-xs font-semibold text-[#d8ff8a]">
                                     How to reach out
                                   </div>
-                                  <p className="text-xs text-violet-950 font-medium mt-0.5 leading-relaxed">
+                                  <p className="text-xs text-[#e5ffad] font-medium mt-0.5 leading-relaxed">
                                     {icp.outreachAngle}
                                   </p>
                                 </div>
@@ -1756,12 +1756,12 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                       <label
                         htmlFor="agent-target-description"
-                        className="block text-sm font-medium text-slate-900"
+                        className="block text-sm font-medium text-white"
                       >
                         Describe your targets *
                       </label>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] text-slate-400 mr-0.5">Examples:</span>
+                        <span className="text-[11px] text-zinc-500 mr-0.5">Examples:</span>
                         {PROMPT_TEMPLATES.map((tpl) => (
                           <button
                             key={tpl.label}
@@ -1774,7 +1774,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                 setLocations(tpl.defaultCountries);
                               }
                             }}
-                            className="px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-violet-50 hover:text-violet-800 rounded-md transition-colors whitespace-nowrap"
+                            className="px-2.5 py-1 text-[11px] font-medium text-zinc-200 bg-[#1a1a1a] hover:bg-[#9EFF00]/12 hover:text-[#b4ff38] rounded-md transition-colors whitespace-nowrap"
                           >
                             {tpl.label}
                           </button>
@@ -1793,7 +1793,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         setIndustry(deriveTargetLabel(val));
                       }}
                       placeholder="e.g. Active Shopify skincare or fashion brands open to wholesale or partnerships — include website, founder email, and LinkedIn."
-                      className="w-full px-4 py-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed resize-y"
+                      className="w-full px-4 py-3 text-sm bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00] leading-relaxed resize-y"
                     />
                   </div>
 
@@ -1801,7 +1801,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     <div>
                       <label
                         htmlFor="agent-location-target"
-                        className="block text-sm font-medium text-slate-900 mb-1.5"
+                        className="block text-sm font-medium text-white mb-1.5"
                       >
                         Where are they located? *
                       </label>
@@ -1817,7 +1817,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     <div>
                       <label
                         htmlFor="agent-custom-lead-count"
-                        className="block text-sm font-medium text-slate-900 mb-1.5"
+                        className="block text-sm font-medium text-white mb-1.5"
                       >
                         How many targets?
                       </label>
@@ -1847,20 +1847,20 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           setCustomCountInput(String(normalized));
                         }}
                         placeholder="e.g. 10, 25, 50"
-                        className="w-full px-4 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                        className="w-full px-4 py-2.5 text-sm font-mono tabular-nums bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00]"
                       />
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-3">
-                    <div className="text-xs font-semibold text-slate-500">
+                  <div className="pt-4 border-t border-[#1f1f1f] space-y-3">
+                    <div className="text-xs font-semibold text-zinc-400">
                       Refine your search (optional)
                     </div>
                     <div className="grid sm:grid-cols-3 gap-4 items-start">
                       <div>
                         <label
                           htmlFor="agent-best-role-input"
-                          className="block text-xs font-medium text-slate-700 mb-1.5"
+                          className="block text-xs font-medium text-zinc-200 mb-1.5"
                         >
                           Who to contact
                         </label>
@@ -1871,14 +1871,14 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           value={decisionMakerTitles}
                           onChange={(e) => setDecisionMakerTitles(e.target.value)}
                           placeholder="e.g. Founder, Head of Growth"
-                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                          className="w-full px-3.5 py-2.5 text-sm bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="agent-exclude-input"
-                          className="block text-xs font-medium text-slate-700 mb-1.5"
+                          className="block text-xs font-medium text-zinc-200 mb-1.5"
                         >
                           Leave out
                         </label>
@@ -1889,14 +1889,14 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           value={excludeCriteria}
                           onChange={(e) => setExcludeCriteria(e.target.value)}
                           placeholder="e.g. agencies, marketplaces"
-                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                          className="w-full px-3.5 py-2.5 text-sm bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="agent-name-input"
-                          className="block text-xs font-medium text-slate-700 mb-1.5"
+                          className="block text-xs font-medium text-zinc-200 mb-1.5"
                         >
                           Search name
                         </label>
@@ -1908,14 +1908,14 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           value={botName}
                           onChange={(e) => setBotName(e.target.value)}
                           placeholder="e.g. US Skincare Brands"
-                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600"
+                          className="w-full px-3.5 py-2.5 text-sm bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00]"
                         />
                       </div>
                     </div>
                   </div>
 
                   {runningStep1 && (
-                    <div className="p-3.5 bg-violet-50 border border-violet-200 rounded-xl flex items-center gap-3 text-sm text-violet-900">
+                    <div className="p-3.5 bg-[#9EFF00]/10 border border-[#9EFF00]/25 rounded-xl flex items-center gap-3 text-sm text-[#d8ff8a]">
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                       <span>
                         {discoveryProgress && discoveryProgress.target > 15
@@ -1926,15 +1926,15 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   )}
 
                   {discoveryError && !runningStep1 && (
-                    <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-red-900">
+                    <div className="p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-red-200">
                       <div className="flex items-start gap-2 min-w-0">
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                        <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                         <span className="break-words">{discoveryError}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => void executeTargetDiscovery()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg shrink-0 whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-500 rounded-lg shrink-0 whitespace-nowrap"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>Try again</span>
@@ -1942,9 +1942,9 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
-                    <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#232323]">
+                    <div className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>Every result is checked for an active website and match quality</span>
                     </div>
                     <button
@@ -1954,7 +1954,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         !locations.trim() ||
                         runningStep1
                       }
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-40 whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-40 whitespace-nowrap shrink-0"
                     >
                       {runningStep1 ? (
                         <>
@@ -1978,13 +1978,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
       {/* STAGE 2: RESULTS */}
       {step === 2 && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#232323] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-semibold text-slate-950 font-display">
+              <h3 className="text-base font-semibold text-white font-display">
                 Verified Targets
               </h3>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400 font-mono tabular-nums">
                 <span>
                   {targetRows.length} {targetIntent.entityPlural}
                 </span>
@@ -1994,11 +1994,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   <>
                     <span>·</span>
                     {verificationSummary.auditStatus === 'completed' ? (
-                      <span className="text-emerald-700 font-medium">
+                      <span className="text-emerald-400 font-medium">
                         {verificationSummary.accurateMatchCount} audited
                       </span>
                     ) : (
-                      <span className="text-amber-700 font-medium">
+                      <span className="text-amber-300 font-medium">
                         {verificationSummary.liveVerifiedCount} live checked (audit incomplete)
                       </span>
                     )}
@@ -2008,13 +2008,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg">
+              <div className="inline-flex items-center p-0.5 bg-[#1a1a1a] rounded-lg">
                 <button
                   type="button"
                   onClick={() =>
                     setTargetRows((prev) => prev.map((r) => ({ ...r, selectedForLookup: true })))
                   }
-                  className="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white rounded-md transition-colors"
+                  className="px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-[#1f1f1f] rounded-md transition-colors"
                 >
                   Select All
                 </button>
@@ -2025,7 +2025,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       prev.map((r) => ({ ...r, selectedForLookup: r.prospect.fitScore >= 75 }))
                     )
                   }
-                  className="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white rounded-md transition-colors"
+                  className="px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-[#1f1f1f] rounded-md transition-colors"
                 >
                   Fit ≥75
                 </button>
@@ -2034,7 +2034,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   onClick={() =>
                     setTargetRows((prev) => prev.map((r) => ({ ...r, selectedForLookup: false })))
                   }
-                  className="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white rounded-md transition-colors"
+                  className="px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-[#1f1f1f] rounded-md transition-colors"
                 >
                   None
                 </button>
@@ -2043,7 +2043,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddCustomTarget((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 border border-[#9EFF00]/25 rounded-lg"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Custom</span>
@@ -2052,7 +2052,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 type="button"
                 disabled={targetRows.length === 0}
                 onClick={handleExportTargetsCsv}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg disabled:opacity-40"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] hover:bg-[#1a1a1a] border border-[#303030] rounded-lg disabled:opacity-40"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -2060,7 +2060,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg"
+                className="px-2.5 py-1.5 text-xs font-medium text-zinc-200 bg-[#111111] hover:bg-[#1a1a1a] border border-[#303030] rounded-lg"
               >
                 Edit Search
               </button>
@@ -2073,8 +2073,8 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
               verificationSummary.auditStatus === 'skipped_timeout' ||
               verificationSummary.auditStatus === 'failed' ||
               verificationSummary.modelFallback) && (
-              <div className="px-6 py-2.5 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="px-6 py-2.5 bg-amber-500/10 border-b border-amber-500/25 flex items-start gap-2 text-xs text-amber-200">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 <span>
                   {[
                     verificationSummary.searchGroundingDegraded
@@ -2098,9 +2098,9 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             )}
 
           {showAddCustomTarget && (
-            <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 grid sm:grid-cols-4 gap-3 items-end">
+            <div className="px-6 py-4 bg-[#151515] border-b border-[#232323] grid sm:grid-cols-4 gap-3 items-end">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   {targetIntent.entitySingular} *
                 </label>
                 <input
@@ -2108,21 +2108,21 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   value={customCompanyName}
                   onChange={(e) => setCustomCompanyName(e.target.value)}
                   placeholder="Name"
-                  className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-1.5 text-sm bg-[#111111] border border-[#303030] rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">URL</label>
+                <label className="block text-xs font-medium text-zinc-200 mb-1">URL</label>
                 <input
                   type="text"
                   value={customCompanyWebsite}
                   onChange={(e) => setCustomCompanyWebsite(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-1.5 text-sm bg-[#111111] border border-[#303030] rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   {targetIntent.roleLabel}
                 </label>
                 <input
@@ -2130,13 +2130,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   value={customCompanyRole}
                   onChange={(e) => setCustomCompanyRole(e.target.value)}
                   placeholder="Founder"
-                  className="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-1.5 text-sm bg-[#111111] border border-[#303030] rounded-lg"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAddCustomTarget}
-                className="px-3.5 py-1.5 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                className="px-3.5 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg"
               >
                 Add
               </button>
@@ -2145,19 +2145,19 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
           {targetRows.length === 0 ? (
             <div className="p-10 text-center space-y-3">
-              <p className="text-sm text-slate-600">No targets found.</p>
+              <p className="text-sm text-zinc-400">No targets found.</p>
               <button
                 type="button"
                 onClick={() => void executeTargetDiscovery()}
                 disabled={runningStep1}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Retry</span>
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#1e1e1e]">
               {targetRows.map((row) => {
                 const safeWeb = sanitizeExternalUrl(row.prospect.website);
                 const safeLi = sanitizeExternalUrl(row.linkedInUrl);
@@ -2183,7 +2183,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                   <div
                     key={row.rowKey}
                     className={`px-6 py-4 transition-colors ${
-                      row.selectedForLookup ? 'bg-violet-50/25' : 'hover:bg-slate-50/70'
+                      row.selectedForLookup ? 'bg-[#9EFF00]/6' : 'hover:bg-[#1a1a1a]'
                     }`}
                   >
                     <div className="flex items-start gap-3.5">
@@ -2200,7 +2200,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="mt-1 h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600 cursor-pointer"
+                        className="mt-1 h-4 w-4 rounded border-[#303030] text-[#9EFF00] focus:ring-[#9EFF00] cursor-pointer"
                       />
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex items-center justify-between gap-3">
@@ -2210,7 +2210,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                 href={primaryNameLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-sm font-semibold text-violet-800 hover:text-violet-950 hover:underline truncate"
+                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#9EFF00] hover:text-[#d8ff8a] hover:underline truncate"
                               >
                                 <span className="truncate">{displayName}</span>
                                 <ExternalLink className="w-3 h-3 shrink-0" />
@@ -2218,24 +2218,24 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             ) : (
                               <label
                                 htmlFor={`select_${row.rowKey}`}
-                                className="text-sm font-semibold text-slate-950 cursor-pointer truncate"
+                                className="text-sm font-semibold text-white cursor-pointer truncate"
                               >
                                 {displayName}
                               </label>
                             )}
                             {safeWeb && (
-                              <span className="text-xs text-slate-400 font-mono truncate">
+                              <span className="text-xs text-zinc-500 font-mono truncate">
                                 {formatWebsiteDomain(safeWeb)}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2.5 shrink-0 text-xs font-mono tabular-nums">
                             {row.savedLeadId && (
-                              <span className="text-violet-700 font-sans font-medium">Saved</span>
+                              <span className="text-[#9EFF00] font-sans font-medium">Saved</span>
                             )}
                             <span
                               className={`font-semibold ${
-                                row.prospect.fitScore >= 75 ? 'text-emerald-700' : 'text-slate-600'
+                                row.prospect.fitScore >= 75 ? 'text-emerald-400' : 'text-zinc-400'
                               }`}
                             >
                               {row.prospect.fitScore}%
@@ -2243,20 +2243,20 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600">
-                          <span className="font-medium text-slate-800">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-zinc-400">
+                          <span className="font-medium text-zinc-100">
                             {row.contactName ? `${row.contactName} (${row.jobTitle})` : row.jobTitle}
                           </span>
-                          <span className="text-slate-300">·</span>
+                          <span className="text-zinc-600">·</span>
                           <span>{row.prospect.location}</span>
                           {safeShopifyUrl && (
                             <>
-                              <span className="text-slate-300">·</span>
+                              <span className="text-zinc-600">·</span>
                               <a
                                 href={safeShopifyUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 text-violet-700 hover:underline font-medium"
+                                className="inline-flex items-center gap-0.5 text-[#9EFF00] hover:underline font-medium"
                               >
                                 <span>Shopify Store</span>
                                 <ExternalLink className="w-2.5 h-2.5" />
@@ -2265,19 +2265,19 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           )}
                           {row.prospect.websiteVerified === false && (
                             <>
-                              <span className="text-slate-300">·</span>
-                              <span className="text-[11px] font-medium text-amber-700">
+                              <span className="text-zinc-600">·</span>
+                              <span className="text-[11px] font-medium text-amber-300">
                                 Unverified URL
                               </span>
                             </>
                           )}
                           {row.businessEmail && (
                             <>
-                              <span className="text-slate-300">·</span>
+                              <span className="text-zinc-600">·</span>
                               <span className="inline-flex items-center gap-1">
                                 <a
                                   href={`mailto:${row.businessEmail}`}
-                                  className="font-mono text-violet-700 hover:underline"
+                                  className="font-mono text-[#9EFF00] hover:underline"
                                 >
                                   {row.businessEmail}
                                 </a>
@@ -2286,14 +2286,16 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   onClick={() =>
                                     void handleCopy(row.businessEmail, `em_${row.rowKey}`)
                                   }
-                                  className="text-slate-400 hover:text-slate-700"
+                                  className="text-zinc-500 hover:text-zinc-100"
                                   aria-label="Copy email"
                                 >
                                   <Copy className="w-3 h-3" />
                                 </button>
                                 {(row.prospect.emailMxStatus === 'valid' ||
+                                  row.prospect.emailMxStatus === 'unknown' ||
+                                  row.prospect.emailReliability === 'personal' ||
                                   row.prospect.emailReliability === 'business_desk') && (
-                                  <span className="text-[10px] text-slate-400 font-sans">
+                                  <span className="text-[10px] text-zinc-500 font-sans">
                                     {[
                                       row.prospect.emailReliability === 'personal'
                                         ? 'Personal'
@@ -2315,12 +2317,12 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           )}
                           {safeLi && (
                             <>
-                              <span className="text-slate-300">·</span>
+                              <span className="text-zinc-600">·</span>
                               <a
                                 href={safeLi}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 text-violet-700 hover:underline"
+                                className="inline-flex items-center gap-0.5 text-[#9EFF00] hover:underline"
                               >
                                 <span>{formatSocialLabel(safeLi, 'LinkedIn')}</span>
                                 <ExternalLink className="w-2.5 h-2.5" />
@@ -2329,12 +2331,12 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           )}
                           {safeIg && (
                             <>
-                              <span className="text-slate-300">·</span>
+                              <span className="text-zinc-600">·</span>
                               <a
                                 href={safeIg}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 text-violet-700 hover:underline"
+                                className="inline-flex items-center gap-0.5 text-[#9EFF00] hover:underline"
                               >
                                 <span>{formatSocialLabel(safeIg, 'Instagram')}</span>
                                 <ExternalLink className="w-2.5 h-2.5" />
@@ -2343,12 +2345,12 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           )}
                           {safeTt && (
                             <>
-                              <span className="text-slate-300">·</span>
+                              <span className="text-zinc-600">·</span>
                               <a
                                 href={safeTt}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 text-violet-700 hover:underline"
+                                className="inline-flex items-center gap-0.5 text-[#9EFF00] hover:underline"
                               >
                                 <span>{formatSocialLabel(safeTt, 'TikTok')}</span>
                                 <ExternalLink className="w-2.5 h-2.5" />
@@ -2357,12 +2359,12 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           )}
                           {safeContact && (
                             <>
-                              <span className="text-slate-300">·</span>
+                              <span className="text-zinc-600">·</span>
                               <a
                                 href={safeContact}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 text-slate-600 hover:underline"
+                                className="inline-flex items-center gap-0.5 text-zinc-400 hover:underline"
                               >
                                 <span>Contact</span>
                                 <ExternalLink className="w-2.5 h-2.5" />
@@ -2372,7 +2374,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         </div>
 
                         {oneLineSummary && (
-                          <p className="text-xs text-slate-500 line-clamp-1">{oneLineSummary}</p>
+                          <p className="text-xs text-zinc-400 line-clamp-1">{oneLineSummary}</p>
                         )}
                       </div>
                     </div>
@@ -2382,11 +2384,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             </div>
           )}
 
-          <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-6 py-4 bg-[#151515] border-t border-[#232323] flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg whitespace-nowrap"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Back</span>
@@ -2396,7 +2398,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 type="button"
                 disabled={selectedTargetsCount === 0 || savingLeads}
                 onClick={handleFindSelectedContacts}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#222222] rounded-lg disabled:opacity-50 whitespace-nowrap"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>Scan Contacts ({selectedTargetsCount})</span>
@@ -2405,7 +2407,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 type="button"
                 disabled={selectedTargetsCount === 0 || savingLeads}
                 onClick={handleAddStage2TargetsToLeads}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#222222] rounded-lg disabled:opacity-50 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Save Leads</span>
@@ -2414,7 +2416,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 type="button"
                 disabled={selectedTargetsCount === 0 || savingLeads}
                 onClick={() => void handleDraftOutreachFromStep(2)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 whitespace-nowrap"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Draft Outreach</span>
@@ -2426,18 +2428,18 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
       {/* STAGE 3: DEEP CONTACT ENRICHMENT */}
       {step === 3 && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-semibold text-slate-950 font-display">
+              <h3 className="text-base font-semibold text-white font-display">
                 Contact Details ({enrichedSelectedRows.length})
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-zinc-400 mt-0.5">
                 Review or edit decision-maker details before saving to Leads or drafting outreach.
               </p>
             </div>
             {findingContacts && (
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1.5 rounded-lg font-mono tabular-nums shrink-0">
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#9EFF00] bg-[#9EFF00]/10 border border-[#9EFF00]/25 px-3 py-1.5 rounded-lg font-mono tabular-nums shrink-0">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>
                   Scanning {scanProgress.done}/{scanProgress.total}
@@ -2446,7 +2448,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             )}
           </div>
 
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-[#232323]">
             {enrichedSelectedRows.map((row) => {
               const safeWeb = sanitizeExternalUrl(row.prospect.website);
               const safeLi = sanitizeExternalUrl(row.linkedInUrl);
@@ -2482,7 +2484,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="h-4 w-4 rounded border-slate-300 text-violet-700"
+                        className="h-4 w-4 rounded border-[#303030] text-[#9EFF00]"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -2491,23 +2493,23 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                               href={primaryNameLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-sm font-semibold text-violet-800 hover:underline"
+                              className="inline-flex items-center gap-1 text-sm font-semibold text-[#9EFF00] hover:underline"
                             >
                               <span>{row.prospect.companyName}</span>
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           ) : (
-                            <span className="text-sm font-semibold text-slate-950">
+                            <span className="text-sm font-semibold text-white">
                               {row.prospect.companyName}
                             </span>
                           )}
-                          <span className="text-xs text-slate-400">{row.prospect.location}</span>
+                          <span className="text-xs text-zinc-500">{row.prospect.location}</span>
                         </div>
                       </div>
                     </div>
 
                     {row.lookupStatus === 'scanning' ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-violet-700 font-medium shrink-0">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[#9EFF00] font-medium shrink-0">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         <span>Scanning...</span>
                       </span>
@@ -2515,7 +2517,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRescanSingleTarget(row.rowKey)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-violet-700 border border-slate-200 rounded-lg hover:bg-slate-50 shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-[#b4ff38] border border-[#232323] rounded-lg hover:bg-[#1a1a1a] shrink-0"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Re-scan</span>
@@ -2525,7 +2527,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
 
                   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 pl-7">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                         {targetIntent.contactPersonLabel}
                       </label>
                       <input
@@ -2540,11 +2542,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs border border-[#303030] rounded-lg"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                         {targetIntent.roleLabel}
                       </label>
                       <input
@@ -2558,16 +2560,16 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs border border-[#303030] rounded-lg"
                       />
                     </div>
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <label className="block text-[11px] font-medium text-slate-600">
+                        <label className="block text-[11px] font-medium text-zinc-400">
                           Email
                         </label>
                         {row.businessEmail && (
-                          <span className="text-[10px] font-medium text-slate-400 truncate">
+                          <span className="text-[10px] font-medium text-zinc-500 truncate">
                             {[
                               row.lookupResult?.emailSource &&
                               row.lookupResult.emailSource !== 'none'
@@ -2611,11 +2613,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs font-mono border border-[#303030] rounded-lg"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                         LinkedIn
                       </label>
                       <input
@@ -2630,11 +2632,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs border border-[#303030] rounded-lg"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                         Instagram
                       </label>
                       <input
@@ -2649,11 +2651,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs border border-[#303030] rounded-lg"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                      <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                         TikTok
                       </label>
                       <input
@@ -2668,7 +2670,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                             )
                           )
                         }
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                        className="w-full px-2.5 py-1.5 text-xs border border-[#303030] rounded-lg"
                       />
                     </div>
                   </div>
@@ -2679,7 +2681,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         href={safeLi}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-[#9EFF00] hover:underline"
                       >
                         <span>LinkedIn</span>
                         <ExternalLink className="w-3 h-3" />
@@ -2690,7 +2692,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         href={safePeopleLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
+                        className="inline-flex items-center gap-1 text-zinc-400 hover:text-[#b4ff38] hover:underline"
                       >
                         <span>Find People on LinkedIn</span>
                         <ExternalLink className="w-3 h-3" />
@@ -2701,7 +2703,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         href={safeWebSearch}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 hover:underline"
+                        className="inline-flex items-center gap-1 text-zinc-400 hover:text-[#b4ff38] hover:underline"
                       >
                         <span>Find Email</span>
                         <ExternalLink className="w-3 h-3" />
@@ -2713,11 +2715,11 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             })}
           </div>
 
-          <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-6 py-4 bg-[#151515] border-t border-[#232323] flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Back to Results</span>
@@ -2727,7 +2729,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 type="button"
                 disabled={findingContacts || savingLeads || rowsToSaveCount === 0}
                 onClick={handleSaveLeadsAndContinue}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#222222] rounded-lg disabled:opacity-50"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Add to Lead List ({rowsToSaveCount})</span>
@@ -2736,7 +2738,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 type="button"
                 disabled={findingContacts || savingLeads || rowsToSaveCount === 0}
                 onClick={() => void handleDraftOutreachFromStep(3)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Draft Outreach</span>
@@ -2750,21 +2752,21 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
       {step === 4 && (
         <div className="space-y-6">
           {!step4ChoiceMade ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 max-w-2xl mx-auto space-y-5">
+            <div className="bg-[#111111] border border-[#232323] rounded-xl p-6 sm:p-8 max-w-2xl mx-auto space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{savedLeadsForStep4.length} Leads Saved</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Choose whether to draft outreach messages right here or organize lists in Leads.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={resetWizard}
-                  className="text-xs font-medium text-slate-600 hover:text-slate-900 underline shrink-0"
+                  className="text-xs font-medium text-zinc-400 hover:text-white underline shrink-0"
                 >
                   New Search
                 </button>
@@ -2774,33 +2776,33 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep4ChoiceMade(true)}
-                  className="group text-left p-4 rounded-xl border border-slate-200 hover:border-violet-500 hover:bg-violet-50/40 transition-colors flex items-center justify-between gap-2"
+                  className="group text-left p-4 rounded-xl border border-[#232323] hover:border-[#9EFF00]/70 hover:bg-[#9EFF00]/10 transition-colors flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-sm font-semibold text-slate-950">Draft Outreach Here</div>
-                    <div className="text-xs text-slate-500 mt-0.5">Generate emails &amp; LinkedIn notes</div>
+                    <div className="text-sm font-semibold text-white">Draft Outreach Here</div>
+                    <div className="text-xs text-zinc-400 mt-0.5">Generate emails &amp; LinkedIn notes</div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-violet-700 shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-[#9EFF00] shrink-0" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onNavigate('leads')}
-                  className="group text-left p-4 rounded-xl border border-slate-200 hover:border-violet-500 hover:bg-violet-50/40 transition-colors flex items-center justify-between gap-2"
+                  className="group text-left p-4 rounded-xl border border-[#232323] hover:border-[#9EFF00]/70 hover:bg-[#9EFF00]/10 transition-colors flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-sm font-semibold text-slate-950">Open Leads</div>
-                    <div className="text-xs text-slate-500 mt-0.5">Select &amp; organize outreach lists</div>
+                    <div className="text-sm font-semibold text-white">Open Leads</div>
+                    <div className="text-xs text-zinc-400 mt-0.5">Select &amp; organize outreach lists</div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-violet-700 shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-[#9EFF00] shrink-0" />
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-slate-100">
+              <div className="pt-2 border-t border-[#1f1f1f]">
                 <button
                   type="button"
                   onClick={() => setStep(lastSavedFromStep)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-white"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Back</span>
@@ -2809,20 +2811,20 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              <div className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700">
+              <div className="xl:col-span-4 bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#232323] bg-[#151515] flex items-center justify-between">
+                  <span className="text-xs font-semibold text-zinc-200">
                     Saved Leads ({savedLeadsForStep4.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => onNavigate('leads')}
-                    className="text-xs font-medium text-violet-700 hover:underline whitespace-nowrap"
+                    className="text-xs font-medium text-[#9EFF00] hover:underline whitespace-nowrap"
                   >
                     Open Leads
                   </button>
                 </div>
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-[#1e1e1e]">
                   {savedLeadsForStep4.map((lead) => {
                     const isSelected = activeStep4Lead?.id === lead.id;
                     const draftInfo = generatedDraftsByLead[lead.id];
@@ -2832,7 +2834,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         key={lead.id}
                         onClick={() => setActiveLeadIdStep4(lead.id)}
                         className={`p-4 cursor-pointer transition-colors ${
-                          isSelected ? 'bg-violet-50/70' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-[#9EFF00]/10' : 'hover:bg-[#1a1a1a]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -2843,31 +2845,31 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="inline-flex items-center gap-1 text-sm font-semibold text-violet-800 hover:underline truncate"
+                                className="inline-flex items-center gap-1 text-sm font-semibold text-[#9EFF00] hover:underline truncate"
                               >
                                 <span className="truncate">{lead.companyName}</span>
                                 <ExternalLink className="w-3 h-3 shrink-0" />
                               </a>
                             ) : (
-                              <div className="text-sm font-semibold text-slate-900 truncate">
+                              <div className="text-sm font-semibold text-white truncate">
                                 {lead.companyName}
                               </div>
                             )}
-                            <div className="text-xs text-slate-500 truncate">
+                            <div className="text-xs text-zinc-400 truncate">
                               {lead.contactName} · {lead.jobTitle}
                             </div>
                           </div>
                           {draftInfo && (
                             <span
                               className={`text-[11px] font-medium shrink-0 ${
-                                draftInfo.approved ? 'text-emerald-700' : 'text-violet-700'
+                                draftInfo.approved ? 'text-emerald-400' : 'text-[#9EFF00]'
                               }`}
                             >
                               {draftInfo.approved ? 'Approved' : 'Drafted'}
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-500 truncate">
+                        <div className="mt-1 text-[11px] text-zinc-400 truncate">
                           {lead.businessEmail || 'No email'}
                         </div>
                       </li>
@@ -2876,42 +2878,42 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                 </ul>
               </div>
 
-              <div className="xl:col-span-8 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div className="xl:col-span-8 bg-[#111111] border border-[#232323] rounded-xl p-6 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#232323]">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(lastSavedFromStep)}
-                      className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
+                      className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#222222]"
                       aria-label="Back to results"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <h3 className="text-base font-semibold text-slate-950 font-display">
+                    <h3 className="text-base font-semibold text-white font-display">
                       Draft Outreach
                     </h3>
                   </div>
                   <button
                     type="button"
                     onClick={resetWizard}
-                    className="text-xs font-medium text-violet-700 hover:underline whitespace-nowrap"
+                    className="text-xs font-medium text-[#9EFF00] hover:underline whitespace-nowrap"
                   >
                     New Search
                   </button>
                 </div>
 
                 {!activeStep4Lead ? (
-                  <div className="py-10 text-center text-sm text-slate-500">
+                  <div className="py-10 text-center text-sm text-zinc-400">
                     Select a lead on the left.
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="p-3.5 bg-[#151515] border border-[#232323] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="text-xs space-y-0.5">
-                        <div className="text-sm font-semibold text-slate-900">
+                        <div className="text-sm font-semibold text-white">
                           {activeStep4Lead.contactName} · {activeStep4Lead.companyName}
                         </div>
-                        <div className="text-slate-600 flex flex-wrap items-center gap-2">
+                        <div className="text-zinc-400 flex flex-wrap items-center gap-2">
                           <span>{activeStep4Lead.businessEmail || 'No email'}</span>
                           {activeStep4Lead.linkedInUrl && <span>· LinkedIn available</span>}
                         </div>
@@ -2919,14 +2921,14 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenLeadInOutreach(activeStep4Lead)}
-                        className="text-xs font-medium text-violet-700 hover:underline whitespace-nowrap shrink-0"
+                        className="text-xs font-medium text-[#9EFF00] hover:underline whitespace-nowrap shrink-0"
                       >
                         Open in Outreach
                       </button>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold text-slate-800">
+                      <label className="block text-xs font-semibold text-zinc-100">
                         Master Offer Template (AI customizes for each target)
                       </label>
                       <textarea
@@ -2934,30 +2936,30 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         value={masterTemplate}
                         onChange={(e) => setMasterTemplate(e.target.value)}
                         placeholder="Enter master template structure..."
-                        className="w-full px-3.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 leading-relaxed"
+                        className="w-full px-3.5 py-2 text-xs font-mono bg-[#111111] border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00] focus:border-[#9EFF00] leading-relaxed"
                       />
                     </div>
 
                     <div className="grid sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <label className="block text-xs font-medium text-zinc-200 mb-1">
                           Offering
                         </label>
                         <input
                           type="text"
                           value={senderOffering}
                           onChange={(e) => setSenderOffering(e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                          className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <label className="block text-xs font-medium text-zinc-200 mb-1">
                           Tone
                         </label>
                         <select
                           value={outreachTone}
                           onChange={(e) => setOutreachTone(e.target.value as OutreachTone)}
-                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                          className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                         >
                           <option value="Consultative">Consultative</option>
                           <option value="Direct">Direct</option>
@@ -2966,13 +2968,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <label className="block text-xs font-medium text-zinc-200 mb-1">
                           Length
                         </label>
                         <select
                           value={outreachLength}
                           onChange={(e) => setOutreachLength(e.target.value as OutreachLength)}
-                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                          className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                         >
                           <option value="Short">Short</option>
                           <option value="Medium">Medium</option>
@@ -2986,7 +2988,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         type="button"
                         disabled={generatingOutreach}
                         onClick={() => handleGenerateOutreachForLead(activeStep4Lead)}
-                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-60"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60"
                       >
                         {generatingOutreach && !bulkDraftProgress ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -3005,7 +3007,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           type="button"
                           disabled={generatingOutreach}
                           onClick={() => void handleDraftOutreachForAllLeads()}
-                          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-lg disabled:opacity-60"
+                          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 border border-[#9EFF00]/25 rounded-lg disabled:opacity-60"
                         >
                           {bulkDraftProgress ? (
                             <>
@@ -3037,7 +3039,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                           type="button"
                           disabled={approvingAllDrafts || generatingOutreach}
                           onClick={() => void handleApproveAllDraftsStep4()}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60"
                         >
                           {approvingAllDrafts ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -3052,7 +3054,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                         <button
                           type="button"
                           onClick={handleExportDraftsCsv}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
                         >
                           <Download className="w-4 h-4" />
                           <span>Export Drafts CSV</span>
@@ -3061,7 +3063,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                     </div>
 
                     {generatedDraftsByLead[activeStep4Lead.id] && (
-                      <div className="pt-4 border-t border-slate-200 space-y-4">
+                      <div className="pt-4 border-t border-[#232323] space-y-4">
                         {(() => {
                           const draft = generatedDraftsByLead[activeStep4Lead.id];
                           const subject = draft.payload.subjectLines[0] || 'Quick question';
@@ -3078,7 +3080,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                               <div className="flex flex-wrap items-center justify-between gap-3">
                                 <span
                                   className={`text-xs font-semibold ${
-                                    draft.approved ? 'text-emerald-700' : 'text-amber-700'
+                                    draft.approved ? 'text-emerald-400' : 'text-amber-300'
                                   }`}
                                 >
                                   {draft.approved ? 'Approved' : 'Pending Approval'}
@@ -3087,7 +3089,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleApproveDraftStep4(activeStep4Lead)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg"
                                   >
                                     <Check className="w-3.5 h-3.5" />
                                     <span>Approve</span>
@@ -3097,7 +3099,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                     {mailtoHref && (
                                       <a
                                         href={mailtoHref}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg"
                                       >
                                         <Mail className="w-3.5 h-3.5" />
                                         <span>Send Email</span>
@@ -3108,7 +3110,7 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                         href={sanitizeExternalUrl(activeStep4Lead.linkedInUrl)}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-lg"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 border border-[#303030] hover:bg-[#1a1a1a] rounded-lg"
                                       >
                                         <span>Open LinkedIn</span>
                                         <ExternalLink className="w-3 h-3" />
@@ -3119,9 +3121,9 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                               </div>
 
                               <div className="space-y-3">
-                                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                                <div className="p-4 bg-[#151515] border border-[#232323] rounded-lg">
                                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                                    <span className="text-xs font-semibold text-slate-700">
+                                    <span className="text-xs font-semibold text-zinc-200">
                                       Email ({subject})
                                     </span>
                                     <button
@@ -3132,20 +3134,20 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                           'email'
                                         )
                                       }
-                                      className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-violet-700"
+                                      className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-[#b4ff38]"
                                     >
                                       <Copy className="w-3 h-3" />
                                       <span>{copiedKey === 'email' ? 'Copied' : 'Copy'}</span>
                                     </button>
                                   </div>
-                                  <pre className="text-xs text-slate-800 whitespace-pre-wrap font-sans leading-relaxed">
+                                  <pre className="text-xs text-zinc-100 whitespace-pre-wrap font-sans leading-relaxed">
                                     {draft.payload.coldEmail}
                                   </pre>
                                 </div>
 
-                                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                                <div className="p-4 bg-[#151515] border border-[#232323] rounded-lg">
                                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                                    <span className="text-xs font-semibold text-slate-700">
+                                    <span className="text-xs font-semibold text-zinc-200">
                                       LinkedIn Message
                                     </span>
                                     <button
@@ -3153,13 +3155,13 @@ export const LeadGenBotView: React.FC<LeadGenBotViewProps> = ({
                                       onClick={() =>
                                         handleCopy(draft.payload.linkedInMessage, 'li')
                                       }
-                                      className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-violet-700"
+                                      className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-[#b4ff38]"
                                     >
                                       <Copy className="w-3 h-3" />
                                       <span>{copiedKey === 'li' ? 'Copied' : 'Copy'}</span>
                                     </button>
                                   </div>
-                                  <p className="text-xs text-slate-800 leading-relaxed">
+                                  <p className="text-xs text-zinc-100 leading-relaxed">
                                     {draft.payload.linkedInMessage}
                                   </p>
                                 </div>

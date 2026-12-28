@@ -1,24 +1,53 @@
 @import "tailwindcss";
 
+@theme {
+  --color-lime-accent: #9eff00;
+  --color-lime-accent-hover: #b4ff38;
+  --color-lime-logo: #8deb02;
+  --color-obsidian: #070707;
+  --color-surface: #111111;
+  --color-surface-elevated: #171717;
+  --color-hairline: #232323;
+}
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    color-scheme: dark;
   }
 
+  html,
   body {
     font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #ffffff;
+    color: #f4f4f5;
+    background-color: #070707;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   .font-mono, .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  input,
+  textarea,
+  select {
+    color-scheme: dark;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #71717a;
+  }
+
+  * {
+    scrollbar-color: #2c2c2c #0a0a0a;
+    scrollbar-width: thin;
   }
 }
 
@@ -43,3 +72,11 @@
   }
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

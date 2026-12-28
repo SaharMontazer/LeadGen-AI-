@@ -36,22 +36,22 @@ export const TopBar: React.FC<TopBarProps> = ({
         : RotateCcw;
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header className="h-16 bg-[#070707]/95 backdrop-blur-md border-b border-[#1f1f1f] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileNav}
           aria-label="Open navigation menu"
-          className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
+          className="lg:hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-[#171717] transition-colors shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
         <div className="flex items-center gap-2 text-sm min-w-0">
-          <span className="text-slate-400 hidden sm:inline whitespace-nowrap">LeadGen AI</span>
-          <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
+          <span className="text-zinc-500 hidden sm:inline whitespace-nowrap">AutoLeadGen</span>
+          <span className="text-zinc-700 hidden sm:inline" aria-hidden="true">
             /
           </span>
-          <h1 className="font-semibold text-slate-900 truncate font-display text-base">
+          <h1 className="font-semibold text-white truncate font-display text-base">
             {VIEW_TITLES[activeView]}
           </h1>
         </div>
@@ -62,7 +62,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onPrimaryAction}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9EFF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070707]"
           >
             <ActionIcon className="w-4 h-4 shrink-0" />
             <span>{primaryActionLabel}</span>

@@ -301,28 +301,28 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
       {/* Left: Search Criteria Intake & Saved Searches */}
       <div className="xl:col-span-5 space-y-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-          <div className="pb-4 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-950">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl p-6 space-y-5">
+          <div className="pb-4 border-b border-[#232323]">
+            <h2 className="text-base font-semibold text-white">
               Search Criteria for Potential Clients
             </h2>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
               Submit your target vertical, geography, and customer signals. LeadGen AI uses free-tier Gemini to recommend matching B2B organizations and ready-to-run search links. Verify company details manually before outreach.
             </p>
           </div>
 
           {/* Optional Prefill Helpers */}
           {(clients.length > 0 || strategies.length > 0) && (
-            <div className="grid sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
+            <div className="grid sm:grid-cols-2 gap-3 p-3.5 bg-[#151515] border border-[#232323] rounded-lg">
               {clients.length > 0 && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-zinc-400 mb-1">
                     Prefill from Client Brief
                   </label>
                   <select
                     value={targetClientId}
                     onChange={(e) => handleAutoFillFromClient(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                    className="w-full px-2.5 py-1.5 text-xs bg-[#111111] border border-[#303030] rounded-md"
                   >
                     <option value="">Independent Search (No Client)</option>
                     {clients.map((c) => (
@@ -336,7 +336,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
 
               {strategies.length > 0 && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-zinc-400 mb-1">
                     Prefill from AI Strategy
                   </label>
                   <select
@@ -344,7 +344,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                     onChange={(e) => {
                       if (e.target.value) handleAutoFillFromStrategy(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md"
+                    className="w-full px-2.5 py-1.5 text-xs bg-[#111111] border border-[#303030] rounded-md"
                   >
                     <option value="">Choose strategy...</option>
                     {strategies.map((s) => (
@@ -360,7 +360,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
 
           <form onSubmit={handleSearch} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Target Industry / Sector *
               </label>
               <input
@@ -370,13 +370,13 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
                 placeholder="e.g., Cold-chain 3PL logistics, Outpatient dental groups"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
               />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Target Countries / Cities *
                 </label>
                 <input
@@ -386,18 +386,18 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                   value={locations}
                   onChange={(e) => setLocations(e.target.value)}
                   placeholder="e.g., Chicago, IL & Midwest US"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Company Size
                 </label>
                 <select
                   value={companySize}
                   onChange={(e) => setCompanySize(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                 >
                   {![
                     '1-50 employees (Startup / SMB)',
@@ -425,7 +425,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-zinc-200 mb-1">
                 Ideal Customer Criteria &amp; Keywords
               </label>
               <textarea
@@ -434,13 +434,13 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                 value={keywords}
                 onChange={(e) => setKeywords(e.target.value)}
                 placeholder="Optional: describe what makes a company a strong potential client (e.g., multi-warehouse fulfillment, recently raised funding, hiring supply chain leads)"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
               />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Target Decision-Maker Titles
                 </label>
                 <input
@@ -449,17 +449,17 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                   value={decisionMakerTitles}
                   onChange={(e) => setDecisionMakerTitles(e.target.value)}
                   placeholder="e.g., VP Operations, COO"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Number of Companies
                 </label>
                 <select
                   value={resultCount}
                   onChange={(e) => setResultCount(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white font-mono tabular-nums"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111] font-mono tabular-nums"
                 >
                   <option value={4}>4 companies</option>
                   <option value={6}>6 companies</option>
@@ -471,13 +471,13 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
 
             {availableCampaigns.length > 0 && (
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Assign Saved Leads to Campaign (Optional)
                 </label>
                 <select
                   value={targetCampaignId}
                   onChange={(e) => setTargetCampaignId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                 >
                   <option value="">Unassigned</option>
                   {availableCampaigns.map((cmp) => (
@@ -492,7 +492,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
             <button
               type="submit"
               disabled={searching}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg transition-colors disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg transition-colors disabled:opacity-60"
             >
               {searching ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -509,25 +509,25 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
       </div>
 
       {/* Right: Discovery Results */}
-      <div className="xl:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
+      <div className="xl:col-span-7 bg-[#111111] border border-[#232323] rounded-xl p-6 sm:p-8">
         {!activeSearch ? (
           <div className="py-16 text-center">
-            <Globe className="w-8 h-8 text-slate-400 mx-auto" />
-            <h3 className="mt-3 text-base font-semibold text-slate-900">
+            <Globe className="w-8 h-8 text-zinc-500 mx-auto" />
+            <h3 className="mt-3 text-base font-semibold text-white">
               Discover Potential Clients
             </h3>
-            <p className="mt-1.5 text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+            <p className="mt-1.5 text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
               Submit your target industry, location, and customer criteria on the left to generate AI-suggested target organizations and direct prospecting search links without fabricating personal emails.
             </p>
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="pb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pb-5 border-b border-[#232323] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-950">
+                <h2 className="text-lg font-semibold text-white">
                   {activeSearch.industry} · {activeSearch.locations}
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   {activeSearch.companySize} ·{' '}
                   <span className="font-mono tabular-nums">
                     {activeSearch.results.length}
@@ -537,12 +537,12 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 {clients.length > 0 && (
-                  <div className="text-xs text-slate-600">
+                  <div className="text-xs text-zinc-400">
                     Save Leads to:{' '}
                     <select
                       value={validTargetClientId}
                       onChange={(e) => setTargetClientId(e.target.value)}
-                      className="ml-1 px-2.5 py-1 border border-slate-300 rounded-md bg-white text-slate-900 font-medium"
+                      className="ml-1 px-2.5 py-1 border border-[#303030] rounded-md bg-[#111111] text-white font-medium"
                     >
                       <option value="">Direct Pipeline (No Client Yet)</option>
                       {clients.map((c) => (
@@ -557,7 +557,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('leads')}
-                    className="text-xs font-medium text-violet-700 hover:text-violet-800 underline whitespace-nowrap"
+                    className="text-xs font-medium text-[#9EFF00] hover:text-[#b4ff38] underline whitespace-nowrap"
                   >
                     Open Leads Page
                   </button>
@@ -571,7 +571,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                 activeSearch.verificationSummary.auditStatus === 'skipped_timeout' ||
                 activeSearch.verificationSummary.auditStatus === 'failed' ||
                 activeSearch.verificationSummary.modelFallback) && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 leading-relaxed">
+                <div className="p-3 bg-amber-500/10 border border-amber-500/25 rounded-lg text-xs text-amber-200 leading-relaxed">
                   {[
                     activeSearch.verificationSummary.searchGroundingDegraded
                       ? 'Live web search was temporarily unavailable.'
@@ -593,11 +593,11 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
               )}
 
             {activeSearch.results.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-zinc-400">
                 No companies matched this query. Try broadening the keywords or location.
               </div>
             ) : (
-              <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl">
+              <div className="divide-y divide-[#232323] border border-[#232323] rounded-xl">
                 {activeSearch.results.map((prospect, idx) => {
                   const key = `${activeSearch.id}_${idx}`;
                   const safeUrl = sanitizeExternalUrl(prospect.website);
@@ -614,31 +614,33 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                                 href={safeUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-base font-semibold text-violet-800 hover:text-violet-950 hover:underline"
+                                className="inline-flex items-center gap-1.5 text-base font-semibold text-[#9EFF00] hover:text-[#d8ff8a] hover:underline"
                               >
                                 <span>{prospect.companyName}</span>
                                 <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                               </a>
                             ) : (
-                              <h3 className="text-base font-semibold text-slate-950">
+                              <h3 className="text-base font-semibold text-white">
                                 {prospect.companyName}
                               </h3>
                             )}
-                            <span className="text-xs font-mono tabular-nums font-semibold text-emerald-700">
+                            <span className="text-xs font-mono tabular-nums font-semibold text-emerald-400">
                               Fit {prospect.fitScore}/100
                             </span>
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                             <span>{prospect.location}</span>
                             {prospect.businessEmail && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="font-mono text-slate-700">
+                                <span className="font-mono text-zinc-200">
                                   {prospect.businessEmail}
                                 </span>
                                 {(prospect.emailMxStatus === 'valid' ||
+                                  prospect.emailMxStatus === 'unknown' ||
+                                  prospect.emailReliability === 'personal' ||
                                   prospect.emailReliability === 'business_desk') && (
-                                  <span className="text-[10px] text-slate-400">
+                                  <span className="text-[10px] text-zinc-500">
                                     {[
                                       prospect.emailReliability === 'personal'
                                         ? 'Personal'
@@ -664,7 +666,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                                   href={sanitizeExternalUrl(prospect.linkedInUrl)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-violet-700 hover:underline"
+                                  className="inline-flex items-center gap-1 text-[#9EFF00] hover:underline"
                                 >
                                   <span>LinkedIn</span>
                                   <ExternalLink className="w-3 h-3" />
@@ -679,10 +681,10 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                             type="button"
                             disabled={Boolean(isSaving)}
                             onClick={() => handleSaveAsClient(prospect, idx)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 border border-[#303030] hover:bg-[#1a1a1a] rounded-lg disabled:opacity-50 whitespace-nowrap"
                           >
                             {savedAs === 'client' ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-700" />
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
                             ) : (
                               <Building2 className="w-3.5 h-3.5" />
                             )}
@@ -699,7 +701,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                             type="button"
                             disabled={Boolean(isSaving)}
                             onClick={() => handleSaveAsLead(prospect, idx)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 whitespace-nowrap"
                           >
                             {isSaving === 'lead' ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -719,15 +721,15 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                         </div>
                       </div>
 
-                      <p className="text-sm text-slate-700 leading-relaxed">
+                      <p className="text-sm text-zinc-200 leading-relaxed">
                         {prospect.description}
                       </p>
 
-                      <div className="text-xs text-slate-600 leading-relaxed">
-                        <span className="font-semibold text-slate-800">Why it fits:</span>{' '}
+                      <div className="text-xs text-zinc-400 leading-relaxed">
+                        <span className="font-semibold text-zinc-100">Why it fits:</span>{' '}
                         {prospect.fitReason}{' '}
-                        <span className="text-slate-400 mx-1">·</span>{' '}
-                        <span className="font-semibold text-slate-800">Suggested Role:</span>{' '}
+                        <span className="text-zinc-500 mx-1">·</span>{' '}
+                        <span className="font-semibold text-zinc-100">Suggested Role:</span>{' '}
                         {prospect.suggestedTitle}
                       </div>
                     </div>
@@ -738,8 +740,8 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
 
             {/* Direct Prospecting Search Links */}
             {activeSearch.sources.length > 0 && (
-              <div className="pt-4 border-t border-slate-200">
-                <h4 className="text-xs font-semibold text-slate-500">
+              <div className="pt-4 border-t border-[#232323]">
+                <h4 className="text-xs font-semibold text-zinc-400">
                   Direct Prospecting Search Links ({activeSearch.sources.length})
                 </h4>
                 <ul className="mt-2.5 grid sm:grid-cols-2 gap-2">
@@ -752,7 +754,7 @@ export const DiscoverClientsView: React.FC<DiscoverClientsViewProps> = ({
                           href={safeUri}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-violet-700 hover:underline max-w-full"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#9EFF00] hover:underline max-w-full"
                         >
                           <ExternalLink className="w-3 h-3 shrink-0" />
                           <span className="truncate">{src.title || safeUri}</span>

@@ -38,22 +38,22 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-slate-200 rounded-xl p-8">
-            <h1 className="text-xl font-semibold text-slate-900">Workspace Error</h1>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">{parsedSummary}</p>
+        <div className="min-h-screen bg-[#070707] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-[#111111] border border-[#262626] rounded-xl p-8">
+            <h1 className="text-xl font-semibold text-white">Workspace Error</h1>
+            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{parsedSummary}</p>
             <div className="mt-6 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 Reload Workspace
               </button>
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, message: '' })}
-                className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2 text-sm font-medium text-zinc-300 border border-[#303030] bg-[#171717] hover:bg-[#222222] hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 Dismiss
               </button>

@@ -242,8 +242,10 @@ function WorkspaceApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="text-sm font-medium text-slate-600">Loading LeadGen AI workspace...</div>
+      <div className="min-h-screen bg-[#070707] flex items-center justify-center p-6">
+        <div className="text-sm font-medium text-zinc-400">
+          Loading AutoLead<span className="text-[#9EFF00]">Gen</span> workspace...
+        </div>
       </div>
     );
   }
@@ -257,7 +259,7 @@ function WorkspaceApp() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#070707] text-zinc-100 flex">
       <Sidebar
         activeView={activeView}
         onNavigate={setActiveView}

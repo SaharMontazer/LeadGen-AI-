@@ -227,7 +227,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
     <div className="space-y-6">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#1a1a1a] rounded-lg">
           {STATUS_FILTERS.map((st) => (
             <button
               key={st}
@@ -235,8 +235,8 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 statusFilter === st
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#111111] text-white shadow-sm'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               {st}
@@ -247,38 +247,38 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           type="button"
           disabled={clients.length === 0}
           onClick={openAddModal}
-          className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+          className="px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
         >
           New Campaign
         </button>
       </div>
 
       {clients.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
-          <Megaphone className="w-8 h-8 text-slate-400 mx-auto" />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">Create a client first</h2>
-          <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl p-12 text-center">
+          <Megaphone className="w-8 h-8 text-zinc-500 mx-auto" />
+          <h2 className="mt-3 text-base font-semibold text-white">Create a client first</h2>
+          <p className="mt-1 text-sm text-zinc-400 max-w-md mx-auto">
             Campaigns must be associated with a client account. Add a client or complete onboarding first.
           </p>
           <button
             type="button"
             onClick={() => onNavigate('clients')}
-            className="mt-5 px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+            className="mt-5 px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap"
           >
             Go to Clients
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
-          <Megaphone className="w-8 h-8 text-slate-400 mx-auto" />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">No campaigns found</h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="bg-[#111111] border border-[#232323] rounded-xl p-12 text-center">
+          <Megaphone className="w-8 h-8 text-zinc-500 mx-auto" />
+          <h2 className="mt-3 text-base font-semibold text-white">No campaigns found</h2>
+          <p className="mt-1 text-sm text-zinc-400">
             Create a new campaign or adjust your status/client filters.
           </p>
           <button
             type="button"
             onClick={openAddModal}
-            className="mt-5 px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg whitespace-nowrap"
+            className="mt-5 px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg whitespace-nowrap"
           >
             Create Campaign
           </button>
@@ -286,11 +286,11 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Campaign List */}
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+          <div className="lg:col-span-5 bg-[#111111] border border-[#232323] rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#232323] bg-[#151515] text-xs font-medium text-zinc-400">
               Campaigns ({filtered.length})
             </div>
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-[#1e1e1e]">
               {filtered.map((cmp) => {
                 const isSelected = activeCampaign?.id === cmp.id;
                 const count = leads.filter((l) => l.campaignId === cmp.id).length;
@@ -300,20 +300,20 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                       type="button"
                       onClick={() => setActiveCampaignId(cmp.id)}
                       className={`w-full text-left px-5 py-4 transition-colors ${
-                        isSelected ? 'bg-violet-50/70' : 'hover:bg-slate-50'
+                        isSelected ? 'bg-[#9EFF00]/10' : 'hover:bg-[#1a1a1a]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-slate-900 truncate">
+                          <div className="text-sm font-semibold text-white truncate">
                             {cmp.name}
                           </div>
-                          <div className="mt-1 text-xs text-slate-500 truncate">
+                          <div className="mt-1 text-xs text-zinc-400 truncate">
                             {clientMap.get(cmp.clientId) ?? 'Client'} · {cmp.status}
                             {cmp.dataOrigin === 'sample' ? ' · Sample' : ''}
                           </div>
                         </div>
-                        <span className="text-xs font-mono tabular-nums text-slate-500 shrink-0">
+                        <span className="text-xs font-mono tabular-nums text-zinc-400 shrink-0">
                           {count} leads
                         </span>
                       </div>
@@ -325,15 +325,15 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           </div>
 
           {/* Campaign Detail */}
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+          <div className="lg:col-span-7 bg-[#111111] border border-[#232323] rounded-xl p-6 space-y-6">
             {activeCampaign && (
               <>
-                <div className="pb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="pb-5 border-b border-[#232323] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="text-xl font-semibold text-slate-950">{activeCampaign.name}</h2>
-                    <div className="mt-1 text-xs text-slate-500">
+                    <h2 className="text-xl font-semibold text-white">{activeCampaign.name}</h2>
+                    <div className="mt-1 text-xs text-zinc-400">
                       {clientMap.get(activeCampaign.clientId) ?? 'Client'} · Status:{' '}
-                      <span className="font-semibold text-slate-800">{activeCampaign.status}</span>
+                      <span className="font-semibold text-zinc-100">{activeCampaign.status}</span>
                       {activeCampaign.channels.length > 0 && (
                         <> · {activeCampaign.channels.join(', ')}</>
                       )}
@@ -344,7 +344,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openEditModal(activeCampaign)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a] whitespace-nowrap"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         <span>Edit</span>
@@ -353,7 +353,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDelete(activeCampaign)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 rounded-lg hover:bg-red-50 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/25 rounded-lg hover:bg-red-500/15 whitespace-nowrap"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
@@ -362,10 +362,10 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                 </div>
 
                 {/* Status Transition Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-slate-50 border border-slate-200 rounded-lg">
-                  <div className="text-xs font-medium text-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-[#151515] border border-[#232323] rounded-lg">
+                  <div className="text-xs font-medium text-zinc-200">
                     {activeCampaign.status === 'Completed' ? (
-                      <span className="inline-flex items-center gap-1.5 text-slate-600">
+                      <span className="inline-flex items-center gap-1.5 text-zinc-400">
                         <Lock className="w-3.5 h-3.5" />
                         Completed campaigns are locked for historical reporting.
                       </span>
@@ -383,8 +383,8 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                           onClick={() => handleChangeStatus(activeCampaign, st)}
                           className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                             activeCampaign.status === st
-                              ? 'bg-violet-700 text-white'
-                              : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                              ? 'bg-[#9EFF00] text-black'
+                              : 'bg-[#111111] text-zinc-200 border border-[#232323] hover:bg-[#222222]'
                           }`}
                         >
                           {st}
@@ -396,14 +396,14 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div>
-                    <h3 className="text-xs font-medium text-slate-500">Target Audience</h3>
-                    <p className="mt-1.5 text-sm text-slate-800 leading-relaxed">
+                    <h3 className="text-xs font-medium text-zinc-400">Target Audience</h3>
+                    <p className="mt-1.5 text-sm text-zinc-100 leading-relaxed">
                       {activeCampaign.targetAudience}
                     </p>
                   </div>
                   <div>
-                    <h3 className="text-xs font-medium text-slate-500">Campaign Objectives</h3>
-                    <p className="mt-1.5 text-sm text-slate-800 leading-relaxed">
+                    <h3 className="text-xs font-medium text-zinc-400">Campaign Objectives</h3>
+                    <p className="mt-1.5 text-sm text-zinc-100 leading-relaxed">
                       {activeCampaign.objectives}
                     </p>
                   </div>
@@ -411,52 +411,52 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
 
                 {activeCampaign.notes && (
                   <div>
-                    <h3 className="text-xs font-medium text-slate-500">Operational Notes</h3>
-                    <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
+                    <h3 className="text-xs font-medium text-zinc-400">Operational Notes</h3>
+                    <p className="mt-1.5 text-sm text-zinc-200 leading-relaxed">
                       {activeCampaign.notes}
                     </p>
                   </div>
                 )}
 
                 {/* Linked Strategy */}
-                <div className="pt-5 border-t border-slate-200">
+                <div className="pt-5 border-t border-[#232323]">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-medium text-slate-500">
+                    <h3 className="text-xs font-medium text-zinc-400">
                       Linked AI Campaign Strategy
                     </h3>
                     <button
                       type="button"
                       onClick={() => onNavigate('strategist')}
-                      className="text-xs font-medium text-violet-700 hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                      className="text-xs font-medium text-[#9EFF00] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <span>Open Strategist</span>
                       <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>
                   {linkedStrategy ? (
-                    <div className="mt-2.5 p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                      <div className="text-sm font-semibold text-slate-900">
+                    <div className="mt-2.5 p-4 bg-[#151515] border border-[#232323] rounded-lg space-y-2">
+                      <div className="text-sm font-semibold text-white">
                         {linkedStrategy.title}
                       </div>
-                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                      <p className="text-xs text-zinc-400 leading-relaxed line-clamp-3">
                         {linkedStrategy.idealCustomerProfile}
                       </p>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-zinc-400">
                         Decision Makers: {linkedStrategy.decisionMakerJobTitles.slice(0, 4).join(', ')}
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-zinc-400">
                       No strategy report attached yet. Edit this campaign to link a saved AI strategy.
                     </p>
                   )}
                 </div>
 
                 {/* Associated Leads Count */}
-                <div className="pt-5 border-t border-slate-200 flex items-center justify-between">
+                <div className="pt-5 border-t border-[#232323] flex items-center justify-between">
                   <div>
-                    <div className="text-xs font-medium text-slate-500">Assigned Prospects</div>
-                    <div className="mt-1 text-sm text-slate-800 font-mono tabular-nums">
+                    <div className="text-xs font-medium text-zinc-400">Assigned Prospects</div>
+                    <div className="mt-1 text-sm text-zinc-100 font-mono tabular-nums">
                       {campaignLeads.length} total ·{' '}
                       {
                         campaignLeads.filter(
@@ -469,7 +469,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('leads')}
-                    className="px-3.5 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                    className="px-3.5 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a] whitespace-nowrap"
                   >
                     Manage Leads
                   </button>
@@ -483,19 +483,19 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
       {/* Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-              <h2 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-lg bg-[#111111] border border-[#232323] rounded-xl shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between shrink-0">
+              <h2 className="text-base font-semibold text-white">
                 {editingCampaign ? 'Edit Campaign' : 'Create Campaign'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 rounded hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -503,14 +503,14 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
             <form onSubmit={handleSave} className="p-6 space-y-4 overflow-y-auto">
               {!editingCampaign && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Client *</label>
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">Client *</label>
                   <select
                     value={clientId}
                     onChange={(e) => {
                       setClientId(e.target.value);
                       setStrategyId('');
                     }}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                   >
                     {clients.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -522,13 +522,13 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Link AI Strategy (Optional)
                 </label>
                 <select
                   value={strategyId}
                   onChange={(e) => setStrategyId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                 >
                   <option value="">None</option>
                   {strategies
@@ -542,7 +542,7 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Campaign Name *
                 </label>
                 <input
@@ -552,12 +552,12 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g., Q4 Mid-Market FinTech Outbound"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Target Audience *
                 </label>
                 <textarea
@@ -566,12 +566,12 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   maxLength={LIMITS.TARGET_AUDIENCE}
                   value={targetAudience}
                   onChange={(e) => setTargetAudience(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   Campaign Objectives *
                 </label>
                 <textarea
@@ -580,13 +580,13 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                   maxLength={LIMITS.CAMPAIGN_OBJECTIVES}
                   value={objectives}
                   onChange={(e) => setObjectives(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-zinc-200 mb-1">
                     Channels (comma-separated)
                   </label>
                   <input
@@ -594,18 +594,18 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                     value={channelsText}
                     onChange={(e) => setChannelsText(e.target.value)}
                     placeholder="Cold Email, LinkedIn"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                   />
                 </div>
                 {!editingCampaign && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-zinc-200 mb-1">
                       Initial Status
                     </label>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value as CampaignStatus)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                      className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg bg-[#111111]"
                     >
                       <option value="Draft">Draft</option>
                       <option value="Active">Active</option>
@@ -616,13 +616,13 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+                <label className="block text-xs font-medium text-zinc-200 mb-1">Notes</label>
                 <textarea
                   rows={2}
                   maxLength={LIMITS.CAMPAIGN_NOTES}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg"
                 />
               </div>
 
@@ -630,14 +630,14 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a] whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-60 whitespace-nowrap"
+                  className="px-4 py-2 text-sm font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-60 whitespace-nowrap"
                 >
                   {saving ? 'Saving...' : editingCampaign ? 'Save Changes' : 'Create Campaign'}
                 </button>

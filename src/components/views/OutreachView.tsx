@@ -1518,19 +1518,19 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. TOP HEADER & PRIMARY ACTION CONTROLS */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#111111] border border-[#232323] rounded-2xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-slate-950 font-display tracking-tight">
+            <h2 className="text-xl font-bold text-white font-display tracking-tight">
               Outreach Campaigns
             </h2>
             {activeList && (
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-semibold font-mono">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#9EFF00]/15 text-[#9EFF00] font-semibold font-mono">
                 {activeList.leadIds.length} contacts
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-zinc-400">
             Customize your master offer, select target channels, and review tailored high-conversion messages for each prospect.
           </p>
         </div>
@@ -1540,7 +1540,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           {/* Active List Dropdown Selector */}
           {outreachLists.length > 0 && (
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-slate-500 font-medium">Active List:</span>
+              <span className="text-xs text-zinc-400 font-medium">Active List:</span>
               <select
                 value={activeList?.id ?? ''}
                 onChange={(e) => {
@@ -1551,7 +1551,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     handleOpenListInQueue(val);
                   }
                 }}
-                className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-600"
+                className="px-3 py-2 text-xs font-semibold rounded-xl border border-[#303030] bg-[#111111] hover:border-[#4a4a4a] focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
               >
                 {outreachLists.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -1566,7 +1566,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           <button
             type="button"
             onClick={openImportModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl whitespace-nowrap shadow-xs"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Import List (CSV)</span>
@@ -1575,7 +1575,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           <button
             type="button"
             onClick={() => setListNameModal({ mode: 'create', name: '' })}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-xl whitespace-nowrap"
           >
             <FolderPlus className="w-3.5 h-3.5" />
             <span>New List</span>
@@ -1585,7 +1585,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
             <button
               type="button"
               onClick={() => handleExportOutreachCsv()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-xl whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -1594,7 +1594,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
           {/* Quick Sender Status & Direct Launch */}
           {gmailAccessToken ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Gmail Connected ({gmailUserEmail?.split('@')[0]})</span>
             </div>
@@ -1603,9 +1603,9 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
               type="button"
               onClick={handleConnectGmail}
               disabled={connectingGmail}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-50 text-slate-700 border border-slate-300 hover:bg-slate-100 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#151515] text-zinc-200 border border-[#303030] hover:bg-[#222222] whitespace-nowrap"
             >
-              <Mail className="w-3.5 h-3.5 text-red-500" />
+              <Mail className="w-3.5 h-3.5 text-red-400" />
               <span>{connectingGmail ? 'Connecting...' : 'Connect Gmail'}</span>
             </button>
           )}
@@ -1613,7 +1613,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('automation')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl whitespace-nowrap shadow-xs"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>Automate Outreach</span>
@@ -1621,117 +1621,139 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
         </div>
       </div>
 
-      {/* 2. FIVE CORE NAVIGATION TABS */}
-      <div className="flex border-b border-slate-200 gap-6 overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab('queue')}
-          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-            activeTab === 'queue'
-              ? 'border-violet-700 text-violet-900'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <MailCheck className="w-4 h-4" />
-          <span>Prospect Queue &amp; Messages</span>
-          {activeListContacts.length > 0 && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 font-mono text-slate-700">
-              {activeListContacts.length}
-            </span>
-          )}
-        </button>
+      {/* 2. STREAMLINED NAVIGATION TABS */}
+      {(() => {
+        const tabs: Array<{
+          id: OutreachTab;
+          label: string;
+          description: string;
+          icon: React.ReactNode;
+          count?: number;
+          dot?: 'running' | 'connected';
+          dotLabel?: string;
+        }> = [
+          {
+            id: 'queue',
+            label: 'Queue',
+            description: 'Review contacts in your active list, customize drafts, and send messages.',
+            icon: <MailCheck className="w-4 h-4 shrink-0" />,
+            count: activeListContacts.length > 0 ? activeListContacts.length : undefined,
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            description: 'Schedule, throttle, and run automated outreach sequences across your channels.',
+            icon: <Zap className="w-4 h-4 shrink-0" />,
+            dot: automationRunning ? 'running' : undefined,
+            dotLabel: automationRunning ? 'Sequence running' : undefined,
+          },
+          {
+            id: 'strategy',
+            label: 'Offer & Script',
+            description: 'Define the offer and message template tailored to each prospect.',
+            icon: <Sliders className="w-4 h-4 shrink-0" />,
+          },
+          {
+            id: 'lists',
+            label: 'Lists',
+            description: 'Browse, organize, and switch between all of your outreach lists.',
+            icon: <Layers className="w-4 h-4 shrink-0" />,
+            count: outreachLists.length,
+          },
+          {
+            id: 'accounts',
+            label: 'Accounts',
+            description: 'Connect Gmail, LinkedIn, or Instagram accounts used to send outreach.',
+            icon: <ShieldCheck className="w-4 h-4 shrink-0" />,
+            dot: gmailAccessToken ? 'connected' : undefined,
+            dotLabel: gmailAccessToken ? 'Gmail connected' : undefined,
+          },
+        ];
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('automation')}
-          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-            activeTab === 'automation'
-              ? 'border-violet-700 text-violet-900'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <Zap className="w-4 h-4 text-emerald-600" />
-          <span>Automated Outreach</span>
-          {automationRunning && (
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-          )}
-        </button>
+        const currentTab = tabs.find((t) => t.id === activeTab) ?? tabs[0];
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('accounts')}
-          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-            activeTab === 'accounts'
-              ? 'border-violet-700 text-violet-900'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4 text-violet-600" />
-          <span>Connected Accounts</span>
-          {gmailAccessToken && (
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('strategy')}
-          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-            activeTab === 'strategy'
-              ? 'border-violet-700 text-violet-900'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <Sliders className="w-4 h-4" />
-          <span>Master Offer &amp; Strategy</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('lists')}
-          className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
-            activeTab === 'lists'
-              ? 'border-violet-700 text-violet-900'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>All Lists Directory</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 font-mono text-slate-700">
-            {outreachLists.length}
-          </span>
-        </button>
-      </div>
+        return (
+          <div className="space-y-2.5">
+            <div
+              role="tablist"
+              aria-label="Outreach sections"
+              className="flex items-center gap-1 p-1 bg-[#111111] border border-[#232323] rounded-xl overflow-x-auto no-scrollbar"
+            >
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex-1 min-w-fit inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9EFF00]/60 ${
+                      isActive
+                        ? 'bg-[#1c1c1c] text-white font-semibold shadow-[inset_0_-2px_0_#9EFF00]'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <span className={isActive ? 'text-[#9EFF00]' : 'text-zinc-500'}>
+                      {tab.icon}
+                    </span>
+                    <span>{tab.label}</span>
+                    {typeof tab.count === 'number' && (
+                      <span
+                        className={`text-xs font-mono tabular-nums ${
+                          isActive ? 'text-[#d8ff8a]' : 'text-zinc-500'
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    )}
+                    {tab.dot && (
+                      <span
+                        title={tab.dotLabel}
+                        aria-label={tab.dotLabel}
+                        className={`w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 ${
+                          tab.dot === 'running' ? 'animate-pulse' : ''
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-zinc-500 px-1">{currentTab.description}</p>
+          </div>
+        );
+      })()}
 
       {/* TAB: AUTOMATED OUTREACH ENGINE */}
       {activeTab === 'automation' && (
         <div className="space-y-6">
           {/* Header Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div className="bg-[#111111] border border-[#232323] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1f1f1f]">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+                  <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
                     <Zap className="w-5 h-5" />
                   </span>
-                  <h3 className="text-lg font-bold text-slate-950 font-display">
+                  <h3 className="text-lg font-bold text-white font-display">
                     Automated Outreach Engine
                   </h3>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   Queue, throttle, and auto-dispatch tailored outreach messages across your connected Gmail, LinkedIn, and Instagram accounts.
                 </p>
               </div>
 
               {/* Status pill & Active Sender */}
               <div className="flex flex-wrap items-center gap-2">
-                <div className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-xs">
-                  <span className="text-slate-500">Sender Inbox:</span>
-                  <span className="font-semibold text-slate-900">
+                <div className="px-3 py-1.5 rounded-xl border border-[#232323] bg-[#151515] flex items-center gap-2 text-xs">
+                  <span className="text-zinc-400">Sender Inbox:</span>
+                  <span className="font-semibold text-white">
                     {gmailAccessToken ? (
-                      <span className="text-emerald-700 font-mono">🟢 {gmailUserEmail}</span>
+                      <span className="text-emerald-400 font-mono">🟢 {gmailUserEmail}</span>
                     ) : (
-                      <span className="text-amber-700">⚠️ Gmail Not Connected</span>
+                      <span className="text-amber-300">⚠️ Gmail Not Connected</span>
                     )}
                   </span>
                 </div>
@@ -1740,7 +1762,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     type="button"
                     onClick={handleConnectGmail}
                     disabled={connectingGmail}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl"
+                    className="px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl"
                   >
                     {connectingGmail ? 'Connecting...' : 'Connect Gmail'}
                   </button>
@@ -1750,7 +1772,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
             {/* Live Progress Bar & Controls (When Running / Paused / Just Finished) */}
             {(automationRunning || automationProgress.total > 0) && (
-              <div className="p-5 rounded-xl bg-slate-900 text-white space-y-4 shadow-sm">
+              <div className="p-5 rounded-xl bg-[#1e1e1e] text-white space-y-4 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     {automationRunning ? (
@@ -1772,7 +1794,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       </span>
                     )}
 
-                    <span className="text-xs text-slate-300 font-mono">
+                    <span className="text-xs text-zinc-600 font-mono">
                       {automationProgress.current} / {automationProgress.total} contacts processed (
                       {automationProgress.total > 0
                         ? Math.round((automationProgress.current / automationProgress.total) * 100)
@@ -1788,7 +1810,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         <button
                           type="button"
                           onClick={handleTogglePauseAutomation}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1f1f1f] hover:bg-[#2a2a2a] text-zinc-200 border border-[#333333]"
                         >
                           {automationPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
                           <span>{automationPaused ? 'Resume' : 'Pause'}</span>
@@ -1807,9 +1829,9 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 </div>
 
                 {/* Progress track */}
-                <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-[#1f1f1f] rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 transition-all duration-300"
+                    className="bg-gradient-to-r from-[#8DEB02] to-[#9EFF00] h-2 transition-all duration-300"
                     style={{
                       width: `${
                         automationProgress.total > 0
@@ -1822,13 +1844,13 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
                 {/* Active Prospect Spotlight */}
                 {automationRunning && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-300 pt-1 gap-2 border-t border-slate-800">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-zinc-600 pt-1 gap-2 border-t border-[#232323]">
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-400">Current Prospect:</span>
+                      <span className="text-zinc-500">Current Prospect:</span>
                       <span className="font-semibold text-white">{automationProgress.currentLeadName}</span>
-                      <span className="text-slate-400">at</span>
-                      <span className="text-slate-200">{automationProgress.currentCompany}</span>
-                      <span className="px-1.5 py-0.5 rounded bg-slate-800 font-mono uppercase text-[10px] text-slate-300">
+                      <span className="text-zinc-500">at</span>
+                      <span className="text-zinc-200">{automationProgress.currentCompany}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#1f1f1f] font-mono uppercase text-[10px] text-zinc-600">
                         {automationProgress.channel}
                       </span>
                     </div>
@@ -1848,7 +1870,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
               {/* Target List */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wide">
                   Target List
                 </label>
                 <select
@@ -1857,7 +1879,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   onChange={(e) =>
                     setAutomationConfig((prev) => ({ ...prev, listId: e.target.value }))
                   }
-                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:border-slate-400"
+                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#303030] bg-[#111111] hover:border-[#4a4a4a]"
                 >
                   {outreachLists.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -1869,7 +1891,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
               {/* Channel */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wide">
                   Outreach Channel
                 </label>
                 <select
@@ -1881,7 +1903,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       channel: e.target.value as SenderChannelType | 'multi',
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:border-slate-400"
+                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#303030] bg-[#111111] hover:border-[#4a4a4a]"
                 >
                   <option value="multi">⚡ Smart Multi-Channel (Email + LinkedIn)</option>
                   <option value="gmail">✉️ Gmail Workspace (Direct Delivery)</option>
@@ -1892,7 +1914,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
               {/* Target Filter */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wide">
                   Contacts Scope
                 </label>
                 <select
@@ -1904,7 +1926,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       targetFilter: e.target.value as any,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:border-slate-400"
+                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#303030] bg-[#111111] hover:border-[#4a4a4a]"
                 >
                   <option value="ready_only">Approved Drafts Only (Safe &amp; Verified)</option>
                   <option value="all">All Contacts in Selected List</option>
@@ -1914,7 +1936,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
               {/* Delay Interval */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
+                <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wide">
                   Pacing Delay
                 </label>
                 <select
@@ -1926,7 +1948,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       delaySeconds: Number(e.target.value),
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:border-slate-400"
+                  className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#303030] bg-[#111111] hover:border-[#4a4a4a]"
                 >
                   <option value={5}>5 sec (Rapid Demo / Simulation)</option>
                   <option value={15}>15 sec (Standard Sequence)</option>
@@ -1937,9 +1959,9 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
             </div>
 
             {/* Launch Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#1f1f1f]">
               <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={automationConfig.stopOnError}
@@ -1950,7 +1972,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       }))
                     }
                     disabled={automationRunning}
-                    className="rounded text-violet-700 focus:ring-violet-600"
+                    className="rounded text-[#9EFF00] focus:ring-[#9EFF00]"
                   />
                   <span>Halt sequence immediately if an error occurs</span>
                 </label>
@@ -1961,7 +1983,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   type="button"
                   onClick={handleOpenLaunchAutomationModal}
                   disabled={automationRunning}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-xs transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-black bg-[#9EFF00] hover:bg-[#b4ff38] disabled:opacity-50 rounded-xl shadow-xs transition-all"
                 >
                   <Zap className="w-4 h-4" />
                   <span>Launch Automated Outreach Sequence</span>
@@ -1971,13 +1993,13 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           </div>
 
           {/* Real-time Automation Logs Feed */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="bg-[#111111] border border-[#232323] rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-sm font-bold text-slate-900 font-display">
+                <h4 className="text-sm font-bold text-white font-display">
                   Live Dispatch Logs &amp; Audit Trail
                 </h4>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-zinc-400">
                   Real-time record of all transmission attempts, channel dispatches, and delivery responses.
                 </p>
               </div>
@@ -1985,7 +2007,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setAutomationLogs([])}
-                  className="text-xs text-slate-500 hover:text-slate-800"
+                  className="text-xs text-zinc-400 hover:text-white"
                 >
                   Clear Logs
                 </button>
@@ -1993,47 +2015,47 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
             </div>
 
             {automationLogs.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 space-y-2 border border-dashed border-slate-200 rounded-xl">
-                <Clock className="w-8 h-8 mx-auto text-slate-300" />
+              <div className="py-12 text-center text-zinc-500 space-y-2 border border-dashed border-[#232323] rounded-xl">
+                <Clock className="w-8 h-8 mx-auto text-zinc-600" />
                 <p className="text-xs">No active or prior automation logs in this session.</p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-zinc-500">
                   Select your list and click &ldquo;Launch Automated Outreach Sequence&rdquo; above to start.
                 </p>
               </div>
             ) : (
-              <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 max-h-96 overflow-y-auto">
+              <div className="border border-[#232323] rounded-xl overflow-hidden divide-y divide-[#1e1e1e] max-h-96 overflow-y-auto">
                 {automationLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 text-xs"
+                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#1a1a1a] text-xs"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-slate-400 text-[11px]">
+                      <span className="font-mono text-zinc-500 text-[11px]">
                         [{log.timestamp}]
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-semibold uppercase ${
                           log.status === 'success'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25'
                             : log.status === 'failed'
                               ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                              : 'bg-slate-100 text-slate-600 border border-slate-200'
+                              : 'bg-[#1a1a1a] text-zinc-400 border border-[#232323]'
                         }`}
                       >
                         {log.status}
                       </span>
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-white">
                         {log.leadName || 'System'}
                       </span>
                       {log.companyName && (
-                        <span className="text-slate-500">({log.companyName})</span>
+                        <span className="text-zinc-400">({log.companyName})</span>
                       )}
-                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-[#1a1a1a] text-zinc-400 font-mono text-[10px]">
                         {log.channel}
                       </span>
                     </div>
 
-                    <div className="text-slate-600 text-[11px] truncate max-w-md">
+                    <div className="text-zinc-400 text-[11px] truncate max-w-md">
                       {log.details}
                     </div>
                   </div>
@@ -2047,17 +2069,17 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
       {/* TAB: CONNECTED SENDER ACCOUNTS */}
       {activeTab === 'accounts' && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="pb-4 border-b border-slate-100">
+          <div className="bg-[#111111] border border-[#232323] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="pb-4 border-b border-[#1f1f1f]">
               <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-violet-50 text-violet-700">
+                <span className="p-2 rounded-xl bg-[#9EFF00]/10 text-[#9EFF00]">
                   <ShieldCheck className="w-5 h-5" />
                 </span>
-                <h3 className="text-lg font-bold text-slate-950 font-display">
+                <h3 className="text-lg font-bold text-white font-display">
                   Connected Sender Accounts
                 </h3>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Authorize the real email inboxes, LinkedIn accounts, and Instagram handles used to deliver your outreach sequences.
               </p>
             </div>
@@ -2065,44 +2087,44 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
             {/* 4 Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* 1. GMAIL / GOOGLE WORKSPACE */}
-              <div className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition-all space-y-4 shadow-xs">
+              <div className="p-5 rounded-2xl border border-[#232323] bg-[#111111] hover:border-[#3c3c3c] transition-all space-y-4 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+                    <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-100 flex items-center justify-center text-red-400">
                       <Mail className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">Gmail (Google Workspace)</h4>
-                      <p className="text-[11px] text-slate-500">Direct delivery via Gmail REST API</p>
+                      <h4 className="text-sm font-bold text-white">Gmail (Google Workspace)</h4>
+                      <p className="text-[11px] text-zinc-400">Direct delivery via Gmail REST API</p>
                     </div>
                   </div>
 
                   {gmailAccessToken ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                       <span>Connected &amp; Active</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1a1a1a] text-zinc-400 border border-[#232323]">
                       <span>Not Connected</span>
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-zinc-400 leading-relaxed">
                   Sends cold outreach and follow-ups directly through your authenticated Google account with real delivery receipts.
                 </p>
 
                 {gmailAccessToken ? (
-                  <div className="space-y-3 pt-2 border-t border-slate-100">
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                  <div className="space-y-3 pt-2 border-t border-[#1f1f1f]">
+                    <div className="p-3 rounded-xl bg-[#151515] border border-[#232323] text-xs space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Sender Email:</span>
-                        <span className="font-semibold text-slate-900 font-mono">{gmailUserEmail}</span>
+                        <span className="text-zinc-400">Sender Email:</span>
+                        <span className="font-semibold text-white font-mono">{gmailUserEmail}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Daily Quota:</span>
-                        <span className="font-mono text-slate-700 font-medium">
+                        <span className="text-zinc-400">Daily Quota:</span>
+                        <span className="font-mono text-zinc-200 font-medium">
                           {senderAccounts.find((a) => a.channel === 'gmail')?.sentToday ?? 0} / 150 sent today
                         </span>
                       </div>
@@ -2120,48 +2142,48 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                             sending: false,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg shadow-xs"
                       >
-                        <Send className="w-3 h-3 text-violet-600" />
+                        <Send className="w-3 h-3 text-[#9EFF00]" />
                         <span>Send Test Email</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={handleDisconnectGmail}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-rose-700"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-rose-700"
                       >
                         <span>Disconnect</span>
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="pt-2 border-t border-slate-100 space-y-3">
+                  <div className="pt-2 border-t border-[#1f1f1f] space-y-3">
                     <button
                       type="button"
                       onClick={handleConnectGmail}
                       disabled={connectingGmail}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition-all"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#1e1e1e] hover:bg-[#2b2b2b] rounded-xl shadow-xs transition-all"
                     >
                       <Mail className="w-4 h-4 text-red-400" />
                       <span>{connectingGmail ? 'Authorizing Gmail...' : 'Connect Gmail Account'}</span>
                     </button>
 
-                    <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 space-y-1.5 leading-relaxed">
-                      <div className="flex items-center gap-1.5 font-bold text-amber-950">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-200/80 text-[11px] text-amber-200 space-y-1.5 leading-relaxed">
+                      <div className="flex items-center gap-1.5 font-bold text-amber-200">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                         <span>Google Authorization Guide:</span>
                       </div>
                       <p>
                         1. A Google sign-in popup will open. Select your Google account.
                       </p>
                       <p>
-                        2. If you see <strong className="text-amber-950">&ldquo;Google hasn&apos;t verified this app&rdquo;</strong>, click <strong className="underline">Advanced</strong> at the bottom left &rarr; then click <strong className="underline">&ldquo;Go to refreshing-progress-fh7sp (unsafe)&rdquo;</strong>.
+                        2. If you see <strong className="text-amber-200">&ldquo;Google hasn&apos;t verified this app&rdquo;</strong>, click <strong className="underline">Advanced</strong> at the bottom left &rarr; then click <strong className="underline">&ldquo;Go to refreshing-progress-fh7sp (unsafe)&rdquo;</strong>.
                       </p>
                       <p>
-                        3. Check the box to allow <strong className="text-amber-950">&ldquo;Send email on your behalf&rdquo;</strong> and click <strong>Continue</strong>.
+                        3. Check the box to allow <strong className="text-amber-200">&ldquo;Send email on your behalf&rdquo;</strong> and click <strong>Continue</strong>.
                       </p>
-                      <p className="text-[10px] text-amber-800/90 pt-1 border-t border-amber-200">
+                      <p className="text-[10px] text-amber-800/90 pt-1 border-t border-amber-500/25">
                         * Note: If you see &ldquo;Access blocked (Error 400)&rdquo;, make sure your email is added under Test Users in your project&apos;s Google Cloud Console OAuth consent screen.
                       </p>
                     </div>
@@ -2170,31 +2192,31 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
               </div>
 
               {/* 2. LINKEDIN SENDER */}
-              <div className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition-all space-y-4 shadow-xs">
+              <div className="p-5 rounded-2xl border border-[#232323] bg-[#111111] hover:border-[#3c3c3c] transition-all space-y-4 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                    <div className="w-10 h-10 rounded-xl bg-[#9EFF00]/10 border border-[#9EFF00]/25 flex items-center justify-center text-[#9EFF00]">
                       <Linkedin className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">LinkedIn Sales &amp; InMail</h4>
-                      <p className="text-[11px] text-slate-500">Connection requests &amp; direct notes</p>
+                      <h4 className="text-sm font-bold text-white">LinkedIn Sales &amp; InMail</h4>
+                      <p className="text-[11px] text-zinc-400">Connection requests &amp; direct notes</p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>Ready</span>
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-zinc-400 leading-relaxed">
                   Automate connection notes and 1st-degree messages with smart daily rate limit protection (25/day max).
                 </p>
 
-                <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="space-y-3 pt-2 border-t border-[#1f1f1f]">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-zinc-200 mb-1">
                       LinkedIn Profile / Sender URL
                     </label>
                     <input
@@ -2210,43 +2232,43 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           e.target.value
                         )
                       }
-                      className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg font-mono"
+                      className="w-full px-3 py-1.5 text-xs bg-[#151515] border border-[#303030] rounded-lg font-mono"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-600">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Daily Quota Guard:</span>
-                    <span className="font-mono text-slate-800 font-semibold">25 requests / day</span>
+                    <span className="font-mono text-zinc-100 font-semibold">25 requests / day</span>
                   </div>
                 </div>
               </div>
 
               {/* 3. INSTAGRAM DIRECT MESSAGE */}
-              <div className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition-all space-y-4 shadow-xs">
+              <div className="p-5 rounded-2xl border border-[#232323] bg-[#111111] hover:border-[#3c3c3c] transition-all space-y-4 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600">
                       <Camera className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">Instagram DM Hub</h4>
-                      <p className="text-[11px] text-slate-500">Direct message outreach to creators</p>
+                      <h4 className="text-sm font-bold text-white">Instagram DM Hub</h4>
+                      <p className="text-[11px] text-zinc-400">Direct message outreach to creators</p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>Ready</span>
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-zinc-400 leading-relaxed">
                   Send personalized direct messages to founders, e-commerce brands, and agency owners with safety throttles.
                 </p>
 
-                <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="space-y-3 pt-2 border-t border-[#1f1f1f]">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-zinc-200 mb-1">
                       Instagram Handle
                     </label>
                     <input
@@ -2262,42 +2284,42 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           e.target.value
                         )
                       }
-                      className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg font-mono"
+                      className="w-full px-3 py-1.5 text-xs bg-[#151515] border border-[#303030] rounded-lg font-mono"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-600">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Daily DM Guard:</span>
-                    <span className="font-mono text-slate-800 font-semibold">30 DMs / day</span>
+                    <span className="font-mono text-zinc-100 font-semibold">30 DMs / day</span>
                   </div>
                 </div>
               </div>
 
               {/* 4. CRM / WEBHOOK DISPATCHER */}
-              <div className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition-all space-y-4 shadow-xs">
+              <div className="p-5 rounded-2xl border border-[#232323] bg-[#111111] hover:border-[#3c3c3c] transition-all space-y-4 shadow-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-100 flex items-center justify-center text-amber-400">
                       <Zap className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">CRM &amp; Webhook Dispatcher</h4>
-                      <p className="text-[11px] text-slate-500">Zapier, Make, Telegram, Hubspot</p>
+                      <h4 className="text-sm font-bold text-white">CRM &amp; Webhook Dispatcher</h4>
+                      <p className="text-[11px] text-zinc-400">Zapier, Make, Telegram, Hubspot</p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1a1a1a] text-zinc-400 border border-[#232323]">
                     <span>Optional</span>
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-zinc-400 leading-relaxed">
                   Stream outgoing message payloads and contact events directly to external automation webhooks or Telegram bots.
                 </p>
 
-                <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="space-y-3 pt-2 border-t border-[#1f1f1f]">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-zinc-200 mb-1">
                       Endpoint Webhook URL
                     </label>
                     <input
@@ -2313,13 +2335,13 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           e.target.value
                         )
                       }
-                      className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg font-mono"
+                      className="w-full px-3 py-1.5 text-xs bg-[#151515] border border-[#303030] rounded-lg font-mono"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-600">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Status:</span>
-                    <span className="text-slate-500">Ready to receive payloads</span>
+                    <span className="text-zinc-400">Ready to receive payloads</span>
                   </div>
                 </div>
               </div>
@@ -2331,20 +2353,20 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
       {/* 3. TAB 1: MASTER OFFER & STRATEGY (Configure What You Sell & Channels) */}
       {activeTab === 'strategy' && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="pb-5 border-b border-slate-100">
-              <h3 className="text-lg font-bold text-slate-950 font-display">
+          <div className="bg-[#111111] border border-[#232323] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="pb-5 border-b border-[#1f1f1f]">
+              <h3 className="text-lg font-bold text-white font-display">
                 Master Offer &amp; Conversion Strategy
               </h3>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Configure the core proposition that Gemini will adapt for each prospect in{' '}
-                <span className="font-semibold text-slate-900">{activeList?.name || 'this campaign'}</span>.
+                <span className="font-semibold text-white">{activeList?.name || 'this campaign'}</span>.
               </p>
             </div>
 
             {/* Reachout Channel Selector */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-zinc-100 uppercase tracking-wider">
                 1. Select Target Reachout Channel
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2353,15 +2375,15 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   onClick={() => handleUpdateListChannel('email')}
                   className={`p-4 rounded-xl border text-left transition-all ${
                     listChannel === 'email'
-                      ? 'border-violet-600 bg-violet-50/50 ring-2 ring-violet-600/20'
-                      : 'border-slate-200 hover:bg-slate-50'
+                      ? 'border-[#9EFF00] bg-[#9EFF00]/8 ring-2 ring-[#9EFF00]/25'
+                      : 'border-[#232323] hover:bg-[#1a1a1a]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Mail className="w-4 h-4 text-violet-700" />
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Mail className="w-4 h-4 text-[#9EFF00]" />
                     <span>Cold Email</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Multi-variant subject lines, high-deliverability body, and follow-up sequence.
                   </p>
                 </button>
@@ -2371,15 +2393,15 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   onClick={() => handleUpdateListChannel('linkedin')}
                   className={`p-4 rounded-xl border text-left transition-all ${
                     listChannel === 'linkedin'
-                      ? 'border-violet-600 bg-violet-50/50 ring-2 ring-violet-600/20'
-                      : 'border-slate-200 hover:bg-slate-50'
+                      ? 'border-[#9EFF00] bg-[#9EFF00]/8 ring-2 ring-[#9EFF00]/25'
+                      : 'border-[#232323] hover:bg-[#1a1a1a]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Linkedin className="w-4 h-4 text-sky-700" />
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Linkedin className="w-4 h-4 text-[#9EFF00]" />
                     <span>LinkedIn Message</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Direct connection request note (&lt;300 chars) and InMail value proposition.
                   </p>
                 </button>
@@ -2389,15 +2411,15 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   onClick={() => handleUpdateListChannel('multi')}
                   className={`p-4 rounded-xl border text-left transition-all ${
                     listChannel === 'multi'
-                      ? 'border-violet-600 bg-violet-50/50 ring-2 ring-violet-600/20'
-                      : 'border-slate-200 hover:bg-slate-50'
+                      ? 'border-[#9EFF00] bg-[#9EFF00]/8 ring-2 ring-[#9EFF00]/25'
+                      : 'border-[#232323] hover:bg-[#1a1a1a]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                    <Layers className="w-4 h-4 text-emerald-700" />
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <Layers className="w-4 h-4 text-emerald-400" />
                     <span>Multi-Channel (Both)</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Generates both cold email and personalized LinkedIn touchpoints.
                   </p>
                 </button>
@@ -2406,7 +2428,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
             {/* Presets to Achieve Positive Results */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-zinc-100 uppercase tracking-wider">
                 2. Choose a High-Converting Master Offer Formula
               </label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -2415,10 +2437,10 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => handleUpdateMasterTemplate(preset.template)}
-                    className="p-3 text-left border border-slate-200 hover:border-violet-400 hover:bg-violet-50/30 rounded-xl transition-all"
+                    className="p-3 text-left border border-[#232323] hover:border-[#9EFF00]/55 hover:bg-[#9EFF00]/10 rounded-xl transition-all"
                   >
-                    <div className="text-xs font-bold text-violet-900">{preset.label}</div>
-                    <p className="text-[11px] text-slate-500 mt-1 line-clamp-3 font-mono">
+                    <div className="text-xs font-bold text-[#d8ff8a]">{preset.label}</div>
+                    <p className="text-[11px] text-zinc-400 mt-1 line-clamp-3 font-mono">
                       {preset.template}
                     </p>
                   </button>
@@ -2429,10 +2451,10 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
             {/* Master Offer Template Editor */}
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-zinc-100 uppercase tracking-wider">
                   3. Customize Your Master Offer Template
                 </label>
-                <div className="flex flex-wrap items-center gap-1 text-[11px] text-slate-500 font-mono">
+                <div className="flex flex-wrap items-center gap-1 text-[11px] text-zinc-400 font-mono">
                   <span>Click to insert tag:</span>
                   {['{contactName}', '{companyName}', '{jobTitle}', '{industry}', '{offering}'].map(
                     (tag) => (
@@ -2440,7 +2462,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         key={tag}
                         type="button"
                         onClick={() => handleUpdateMasterTemplate(masterTemplate + ' ' + tag)}
-                        className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded font-mono"
+                        className="px-2 py-0.5 bg-[#1a1a1a] hover:bg-[#2a2a2a] text-zinc-100 rounded font-mono"
                       >
                         {tag}
                       </button>
@@ -2452,18 +2474,18 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 rows={5}
                 value={masterTemplate}
                 onChange={(e) => handleUpdateMasterTemplate(e.target.value)}
-                className="w-full p-4 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600 leading-relaxed resize-y"
+                className="w-full p-4 text-xs font-mono bg-[#111111] border border-[#303030] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#9EFF00] leading-relaxed resize-y"
               />
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
+            <div className="pt-4 border-t border-[#1f1f1f] flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => {
                   onNotify('success', 'Master offer template saved.');
                   setActiveTab('queue');
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl shadow-xs"
               >
                 <span>Save Strategy &amp; Open Queue</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2477,15 +2499,15 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
       {activeTab === 'queue' && (
         <div className="space-y-6">
           {activeListContacts.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 sm:p-12 text-center space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center mx-auto">
+            <div className="bg-[#111111] border border-[#232323] rounded-2xl p-8 sm:p-12 text-center space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#9EFF00]/10 text-[#9EFF00] flex items-center justify-center mx-auto">
                 <Users className="w-6 h-6" />
               </div>
               <div className="max-w-md mx-auto space-y-1">
-                <h3 className="text-base font-semibold text-slate-950 font-display">
+                <h3 className="text-base font-semibold text-white font-display">
                   No Contacts in this Outreach List
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-zinc-400">
                   Import a CSV file with your contact leads or add targets from the Target Finder to start reaching out.
                 </p>
               </div>
@@ -2493,7 +2515,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 <button
                   type="button"
                   onClick={openImportModal}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Import List from CSV</span>
@@ -2501,7 +2523,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('leadgen-bot')}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-xl"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>Find Verified Targets with AI</span>
@@ -2511,11 +2533,11 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
               {/* LEFT COLUMN: PROSPECTS LIST (38% width) */}
-              <div className="xl:col-span-5 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+              <div className="xl:col-span-5 bg-[#111111] border border-[#232323] rounded-2xl overflow-hidden shadow-xs">
                 {/* Search, Filter & Bulk Controls */}
-                <div className="p-4 border-b border-slate-200 bg-slate-50/70 space-y-3">
+                <div className="p-4 border-b border-[#232323] bg-[#151515] space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                    <span className="text-xs font-bold text-zinc-100 uppercase tracking-wide">
                       Prospect Queue ({filteredListContacts.length})
                     </span>
 
@@ -2525,7 +2547,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         type="button"
                         disabled={undraftedListLeads.length === 0 || bulkProgress !== null}
                         onClick={handleBulkDraftAll}
-                        className="px-2.5 py-1 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-40 whitespace-nowrap flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-40 whitespace-nowrap flex items-center gap-1"
                       >
                         {bulkProgress !== null ? (
                           <>
@@ -2545,7 +2567,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           type="button"
                           disabled={bulkApproving}
                           onClick={handleBulkApproveAll}
-                          className="px-2 py-1 text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg whitespace-nowrap"
+                          className="px-2 py-1 text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 rounded-lg whitespace-nowrap"
                         >
                           Approve ({listPendingReviewDrafts.length})
                         </button>
@@ -2555,13 +2577,13 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
                   {/* Search Input */}
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-500" />
                     <input
                       type="text"
                       value={searchFilter}
                       onChange={(e) => setSearchFilter(e.target.value)}
                       placeholder="Search by prospect name, company, or title..."
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-violet-600"
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#111111] border border-[#303030] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#9EFF00]"
                     />
                   </div>
 
@@ -2572,8 +2594,8 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       onClick={() => setStatusFilter('all')}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         statusFilter === 'all'
-                          ? 'bg-slate-900 text-white'
-                          : 'text-slate-600 hover:bg-slate-200/60'
+                          ? 'bg-[#1e1e1e] text-white'
+                          : 'text-zinc-400 hover:bg-[#2a2a2a]'
                       }`}
                     >
                       All ({activeListContacts.length})
@@ -2583,8 +2605,8 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       onClick={() => setStatusFilter('approved')}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         statusFilter === 'approved'
-                          ? 'bg-emerald-700 text-white'
-                          : 'text-slate-600 hover:bg-slate-200/60'
+                          ? 'bg-[#9EFF00] text-black'
+                          : 'text-zinc-400 hover:bg-[#2a2a2a]'
                       }`}
                     >
                       Ready ({activeListContacts.filter((c) => {
@@ -2597,8 +2619,8 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       onClick={() => setStatusFilter('undrafted')}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                         statusFilter === 'undrafted'
-                          ? 'bg-violet-700 text-white'
-                          : 'text-slate-600 hover:bg-slate-200/60'
+                          ? 'bg-[#9EFF00] text-black'
+                          : 'text-zinc-400 hover:bg-[#2a2a2a]'
                       }`}
                     >
                       Undrafted ({undraftedListLeads.length})
@@ -2607,7 +2629,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 </div>
 
                 {/* Contact List */}
-                <div className="divide-y divide-slate-100 max-h-[660px] overflow-y-auto">
+                <div className="divide-y divide-[#1e1e1e] max-h-[660px] overflow-y-auto">
                   {filteredListContacts.map((contact) => {
                     const matchedDraft = draftByLeadId.get(contact.id);
                     const isSelected = leadId === contact.id;
@@ -2619,22 +2641,22 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         key={contact.id}
                         onClick={() => handleSelectLead(contact.id)}
                         className={`p-4 cursor-pointer transition-colors flex items-start justify-between gap-3 ${
-                          isSelected ? 'bg-violet-50/80 border-l-4 border-violet-600' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-[#9EFF00]/10 border-l-4 border-[#9EFF00]' : 'hover:bg-[#1a1a1a]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-slate-900 truncate">
+                            <span className="text-sm font-semibold text-white truncate">
                               {contact.contactName}
                             </span>
                             {/* Reachout channel indicator badge */}
                             <span
                               className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${
                                 contactChannel === 'email'
-                                  ? 'bg-blue-50 text-blue-700'
+                                  ? 'bg-[#9EFF00]/10 text-[#9EFF00]'
                                   : contactChannel === 'linkedin'
-                                    ? 'bg-sky-50 text-sky-700'
-                                    : 'bg-violet-50 text-violet-700'
+                                    ? 'bg-[#1c1c1c] text-[#9EFF00]'
+                                    : 'bg-[#9EFF00]/10 text-[#9EFF00]'
                               }`}
                             >
                               {contactChannel === 'email'
@@ -2645,27 +2667,27 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                             </span>
                           </div>
 
-                          <div className="text-xs text-slate-600 truncate mt-0.5">
+                          <div className="text-xs text-zinc-400 truncate mt-0.5">
                             {contact.jobTitle} · <span className="font-semibold">{contact.companyName}</span>
                           </div>
 
                           <div className="flex items-center gap-2 mt-2 text-[11px]">
                             {!matchedDraft ? (
-                              <span className="text-slate-400">Not Drafted</span>
+                              <span className="text-zinc-500">Not Drafted</span>
                             ) : matchedDraft.approvalStatus === 'approved' ? (
-                              <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                              <span className="text-emerald-400 font-semibold flex items-center gap-1">
                                 <Check className="w-3 h-3" /> Ready to Send
                               </span>
                             ) : matchedDraft.approvalStatus === 'sent_externally' ? (
-                              <span className="text-slate-700 font-semibold">Sent</span>
+                              <span className="text-zinc-200 font-semibold">Sent</span>
                             ) : matchedDraft.approvalStatus === 'rejected' ? (
-                              <span className="text-red-700 font-semibold">Needs Revision</span>
+                              <span className="text-red-400 font-semibold">Needs Revision</span>
                             ) : (
-                              <span className="text-amber-700 font-semibold">Drafted (Review)</span>
+                              <span className="text-amber-300 font-semibold">Drafted (Review)</span>
                             )}
 
                             {contact.businessEmail && (
-                              <span className="text-slate-400">· {contact.businessEmail}</span>
+                              <span className="text-zinc-500">· {contact.businessEmail}</span>
                             )}
                           </div>
                         </div>
@@ -2674,22 +2696,22 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setContactMenuId(isMenuOpen ? null : contact.id)}
-                            className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                            className="p-1 text-zinc-500 hover:text-zinc-100 rounded"
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
 
                           {isMenuOpen && (
-                            <div className="absolute right-0 mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-30">
+                            <div className="absolute right-0 mt-1 w-44 bg-[#111111] border border-[#232323] rounded-xl shadow-lg py-1.5 z-30">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setContactMenuId(null);
                                   handleSelectLead(contact.id);
                                 }}
-                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2"
                               >
-                                <MailCheck className="w-3.5 h-3.5 text-violet-700" />
+                                <MailCheck className="w-3.5 h-3.5 text-[#9EFF00]" />
                                 <span>Open in Workbench</span>
                               </button>
                               {activeList && (
@@ -2699,7 +2721,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                     setContactMenuId(null);
                                     void handleRemoveContactFromActiveList(contact);
                                   }}
-                                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-2"
+                                  className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-400 hover:bg-red-500/15 flex items-center gap-2"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>Remove from List</span>
@@ -2715,23 +2737,23 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
               </div>
 
               {/* RIGHT COLUMN: PERSONALIZED MESSAGE WORKBENCH (62% width) */}
-              <div className="xl:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
+              <div className="xl:col-span-7 bg-[#111111] border border-[#232323] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
                 {selectedContact ? (
                   <div className="space-y-6">
                     {/* Selected Prospect Dossier Header */}
-                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="p-4 bg-[#151515] border border-[#232323] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <div className="text-base font-bold text-slate-950 font-display">
+                        <div className="text-base font-bold text-white font-display">
                           {selectedContact.contactName} · {selectedContact.companyName}
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5">
+                        <div className="text-xs text-zinc-400 mt-0.5">
                           {selectedContact.jobTitle} · {selectedContact.industry} · {selectedContact.location}
                         </div>
                         <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs">
                           {selectedContact.businessEmail && (
                             <a
                               href={`mailto:${selectedContact.businessEmail}`}
-                              className="text-violet-700 font-medium hover:underline inline-flex items-center gap-1"
+                              className="text-[#9EFF00] font-medium hover:underline inline-flex items-center gap-1"
                             >
                               <Mail className="w-3 h-3" />
                               <span>{selectedContact.businessEmail}</span>
@@ -2742,7 +2764,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                               href={sanitizeExternalUrl(selectedContact.linkedInUrl)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-sky-700 font-medium hover:underline inline-flex items-center gap-1"
+                              className="text-[#9EFF00] font-medium hover:underline inline-flex items-center gap-1"
                             >
                               <Linkedin className="w-3 h-3" />
                               <span>LinkedIn Profile</span>
@@ -2754,7 +2776,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
                       {/* Reachout Channel Toggle for this specific contact */}
                       <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-xs text-slate-500 font-medium mr-1">Reachout:</span>
+                        <span className="text-xs text-zinc-400 font-medium mr-1">Reachout:</span>
                         {(['email', 'linkedin', 'multi'] as const).map((ch) => (
                           <button
                             key={ch}
@@ -2762,8 +2784,8 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                             onClick={() => handleUpdateContactChannel(selectedContact.id, ch)}
                             className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors ${
                               (contactChannels[selectedContact.id] || listChannel) === ch
-                                ? 'bg-violet-700 text-white border-violet-700 shadow-xs'
-                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                ? 'bg-[#9EFF00] text-black border-[#9EFF00] shadow-xs'
+                                : 'bg-[#111111] text-zinc-400 border-[#232323] hover:bg-[#1a1a1a]'
                             }`}
                           >
                             {ch === 'email' ? 'Email' : ch === 'linkedin' ? 'LinkedIn' : 'Multi'}
@@ -2775,22 +2797,22 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     {activeDraft ? (
                       <div className="space-y-6">
                         {/* Approval Status & Action Bar */}
-                        <div className="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="pb-4 border-b border-[#232323] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div>
-                            <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                            <div className="text-xs font-bold text-zinc-400 uppercase tracking-wide">
                               Message Status
                             </div>
-                            <div className="text-base font-bold text-slate-900 mt-0.5">
+                            <div className="text-base font-bold text-white mt-0.5">
                               {activeDraft.approvalStatus === 'approved' ? (
-                                <span className="text-emerald-700 flex items-center gap-1">
+                                <span className="text-emerald-400 flex items-center gap-1">
                                   <CheckCircle2 className="w-4 h-4" /> Approved for Outreach
                                 </span>
                               ) : activeDraft.approvalStatus === 'sent_externally' ? (
-                                <span className="text-slate-800">Sent via External Client</span>
+                                <span className="text-zinc-100">Sent via External Client</span>
                               ) : activeDraft.approvalStatus === 'rejected' ? (
-                                <span className="text-red-700">Needs Revision</span>
+                                <span className="text-red-400">Needs Revision</span>
                               ) : (
-                                <span className="text-amber-700">Pending Human Approval</span>
+                                <span className="text-amber-300">Pending Human Approval</span>
                               )}
                             </div>
                           </div>
@@ -2801,7 +2823,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                 type="button"
                                 disabled={generating}
                                 onClick={() => void handleGenerate()}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-lg disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 border border-[#303030] hover:bg-[#1a1a1a] rounded-lg disabled:opacity-50"
                               >
                                 {generating ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2815,7 +2837,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                 type="button"
                                 disabled={updatingApproval || isApproved}
                                 onClick={() => handleApprovalChange('approved')}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg disabled:opacity-50 shadow-xs"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50 shadow-xs"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>{isApproved ? 'Approved' : 'Approve Message'}</span>
@@ -2825,7 +2847,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                 type="button"
                                 disabled={updatingApproval || activeDraft.approvalStatus === 'rejected'}
                                 onClick={() => handleApprovalChange('rejected')}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 border border-red-500/25 hover:bg-red-500/15 rounded-lg disabled:opacity-50"
                               >
                                 <XCircle className="w-3.5 h-3.5" />
                                 <span>Reject</span>
@@ -2837,10 +2859,10 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         {/* Cold Email Content */}
                         {((contactChannels[selectedContact.id] || listChannel) === 'email' ||
                           (contactChannels[selectedContact.id] || listChannel) === 'multi') && (
-                          <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
+                          <div className="p-5 bg-[#151515] border border-[#232323] rounded-xl space-y-4">
                             <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wide">
-                                <Mail className="w-4 h-4 text-violet-700" />
+                              <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wide">
+                                <Mail className="w-4 h-4 text-[#9EFF00]" />
                                 <span>Personalized Cold Email</span>
                               </div>
 
@@ -2859,7 +2881,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                             body: coldEmail,
                                           })
                                         }
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg shadow-xs"
                                       >
                                         <Zap className="w-3 h-3" />
                                         <span>Send via Gmail</span>
@@ -2869,9 +2891,9 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                         type="button"
                                         onClick={handleConnectGmail}
                                         disabled={connectingGmail}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-xs"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg shadow-xs"
                                       >
-                                        <Mail className="w-3 h-3 text-red-500" />
+                                        <Mail className="w-3 h-3 text-red-400" />
                                         <span>Connect Gmail</span>
                                       </button>
                                     )}
@@ -2882,9 +2904,9 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                       )}&body=${encodeURIComponent(coldEmail)}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg shadow-xs"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-lg shadow-xs"
                                     >
-                                      <Send className="w-3 h-3 text-violet-700" />
+                                      <Send className="w-3 h-3 text-[#9EFF00]" />
                                       <span>Open Mail Client</span>
                                     </a>
                                   </>
@@ -2894,7 +2916,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                   onClick={() =>
                                     handleCopy(`Subject: ${selectedSubject}\n\n${coldEmail}`, 'email')
                                   }
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 rounded-lg"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-200 border border-[#303030] hover:bg-[#222222] rounded-lg"
                                 >
                                   <Copy className="w-3 h-3" />
                                   <span>{copiedKey === 'email' ? 'Copied' : 'Copy Email'}</span>
@@ -2903,39 +2925,39 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                              <label className="block text-[11px] font-semibold text-zinc-200 mb-1">
                                 Subject Line
                               </label>
                               <input
                                 type="text"
                                 value={selectedSubject}
                                 onChange={(e) => setSelectedSubject(e.target.value)}
-                                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg font-medium"
+                                className="w-full px-3 py-2 text-xs bg-[#111111] border border-[#303030] rounded-lg font-medium"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                              <label className="block text-[11px] font-semibold text-zinc-200 mb-1">
                                 Email Body
                               </label>
                               <textarea
                                 rows={6}
                                 value={coldEmail}
                                 onChange={(e) => setColdEmail(e.target.value)}
-                                className="w-full p-3 text-xs font-mono bg-white border border-slate-300 rounded-lg leading-relaxed resize-y"
+                                className="w-full p-3 text-xs font-mono bg-[#111111] border border-[#303030] rounded-lg leading-relaxed resize-y"
                               />
                             </div>
 
                             {followUpEmail && (
-                              <div className="pt-2 border-t border-slate-200">
+                              <div className="pt-2 border-t border-[#232323]">
                                 <div className="flex items-center justify-between mb-1">
-                                  <label className="text-[11px] font-semibold text-slate-700">
+                                  <label className="text-[11px] font-semibold text-zinc-200">
                                     Follow-Up Email (Send on Day 4)
                                   </label>
                                   <button
                                     type="button"
                                     onClick={() => handleCopy(followUpEmail, 'fu')}
-                                    className="text-xs text-slate-600 hover:text-violet-700 inline-flex items-center gap-1"
+                                    className="text-xs text-zinc-400 hover:text-[#b4ff38] inline-flex items-center gap-1"
                                   >
                                     <Copy className="w-3 h-3" />
                                     <span>{copiedKey === 'fu' ? 'Copied' : 'Copy Follow-up'}</span>
@@ -2945,7 +2967,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                   rows={3}
                                   value={followUpEmail}
                                   onChange={(e) => setFollowUpEmail(e.target.value)}
-                                  className="w-full p-2.5 text-xs font-mono bg-white border border-slate-300 rounded-lg leading-relaxed resize-y"
+                                  className="w-full p-2.5 text-xs font-mono bg-[#111111] border border-[#303030] rounded-lg leading-relaxed resize-y"
                                 />
                               </div>
                             )}
@@ -2955,10 +2977,10 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         {/* LinkedIn Message Content */}
                         {((contactChannels[selectedContact.id] || listChannel) === 'linkedin' ||
                           (contactChannels[selectedContact.id] || listChannel) === 'multi') && (
-                          <div className="p-5 bg-sky-50/50 border border-sky-200 rounded-xl space-y-3">
+                          <div className="p-5 bg-[#151515] border border-[#2e2e2e] rounded-xl space-y-3">
                             <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2 text-xs font-bold text-sky-900 uppercase tracking-wide">
-                                <Linkedin className="w-4 h-4 text-sky-700" />
+                              <div className="flex items-center gap-2 text-xs font-bold text-zinc-100 uppercase tracking-wide">
+                                <Linkedin className="w-4 h-4 text-[#9EFF00]" />
                                 <span>LinkedIn Connection &amp; InMail Note</span>
                               </div>
 
@@ -2968,7 +2990,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                     href={sanitizeExternalUrl(selectedContact.linkedInUrl)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg shadow-xs"
                                   >
                                     <span>Open LinkedIn</span>
                                     <ExternalLink className="w-3 h-3" />
@@ -2977,7 +2999,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleCopy(linkedInMessage, 'li')}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-sky-900 border border-sky-300 hover:bg-sky-100 rounded-lg"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-zinc-100 border border-[#383838] hover:bg-[#262626] rounded-lg"
                                 >
                                   <Copy className="w-3 h-3" />
                                   <span>{copiedKey === 'li' ? 'Copied' : 'Copy Note'}</span>
@@ -2989,21 +3011,21 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                               rows={3}
                               value={linkedInMessage}
                               onChange={(e) => setLinkedInMessage(e.target.value)}
-                              className="w-full p-3 text-xs font-mono bg-white border border-sky-300 rounded-lg leading-relaxed resize-y"
+                              className="w-full p-3 text-xs font-mono bg-[#111111] border border-[#383838] rounded-lg leading-relaxed resize-y"
                             />
-                            <div className="text-[11px] text-slate-500 font-mono">
+                            <div className="text-[11px] text-zinc-400 font-mono">
                               Length: {linkedInMessage.length} / 300 characters (LinkedIn limit)
                             </div>
                           </div>
                         )}
 
                         {/* Save Edits & Mark Sent Bottom Actions */}
-                        <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div className="pt-4 border-t border-[#232323] flex flex-wrap items-center justify-between gap-3">
                           <button
                             type="button"
                             disabled={savingEdits || isSent}
                             onClick={handleSaveCopyEdits}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-zinc-200 bg-[#111111] border border-[#303030] hover:bg-[#1a1a1a] rounded-xl disabled:opacity-50"
                           >
                             {savingEdits ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3017,7 +3039,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                             type="button"
                             disabled={!isApproved || updatingApproval}
                             onClick={handleMarkSent}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl disabled:opacity-40 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl disabled:opacity-40 whitespace-nowrap"
                           >
                             <Send className="w-3.5 h-3.5" />
                             <span>Mark Sent Externally</span>
@@ -3026,18 +3048,18 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       </div>
                     ) : (
                       /* No Draft Yet: One-Click Generator */
-                      <div className="p-8 text-center space-y-4 bg-slate-50 border border-slate-200 rounded-xl">
-                        <div className="w-12 h-12 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center mx-auto">
+                      <div className="p-8 text-center space-y-4 bg-[#151515] border border-[#232323] rounded-xl">
+                        <div className="w-12 h-12 rounded-xl bg-[#9EFF00]/15 text-[#9EFF00] flex items-center justify-center mx-auto">
                           <Sparkles className="w-6 h-6" />
                         </div>
                         <div className="max-w-md mx-auto space-y-1">
-                          <h4 className="text-base font-bold text-slate-900 font-display">
+                          <h4 className="text-base font-bold text-white font-display">
                             Ready to Personalize Outreach for {selectedContact.contactName}
                           </h4>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-zinc-400">
                             Gemini will adapt your Master Offer specifically for{' '}
-                            <span className="font-semibold text-slate-800">{selectedContact.companyName}</span> via{' '}
-                            <span className="font-semibold text-violet-700">
+                            <span className="font-semibold text-zinc-100">{selectedContact.companyName}</span> via{' '}
+                            <span className="font-semibold text-[#9EFF00]">
                               {(contactChannels[selectedContact.id] || listChannel) === 'email'
                                 ? 'Cold Email'
                                 : (contactChannels[selectedContact.id] || listChannel) === 'linkedin'
@@ -3051,7 +3073,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           type="button"
                           disabled={generating}
                           onClick={() => void handleGenerate()}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl shadow-xs disabled:opacity-50"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl shadow-xs disabled:opacity-50"
                         >
                           {generating ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -3064,7 +3086,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     )}
                   </div>
                 ) : (
-                  <div className="py-16 text-center text-sm text-slate-500">
+                  <div className="py-16 text-center text-sm text-zinc-400">
                     Select a prospect from the left queue to view and customize their outreach.
                   </div>
                 )}
@@ -3079,17 +3101,17 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-slate-950 font-display">
+              <h3 className="text-base font-bold text-white font-display">
                 All Outreach Lists ({outreachLists.length})
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-400">
                 Click into any list to view contacts and customize its outreach messages.
               </p>
             </div>
             <button
               type="button"
               onClick={openImportModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Import List (CSV)</span>
@@ -3097,16 +3119,16 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
           </div>
 
           {outreachLists.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-4">
-              <Layers className="w-10 h-10 text-slate-400 mx-auto" />
-              <div className="text-sm font-semibold text-slate-900">No outreach lists yet</div>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <div className="bg-[#111111] border border-[#232323] rounded-2xl p-10 text-center space-y-4">
+              <Layers className="w-10 h-10 text-zinc-500 mx-auto" />
+              <div className="text-sm font-semibold text-white">No outreach lists yet</div>
+              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
                 Import your first list from a CSV file to begin sending personalized outreach.
               </p>
               <button
                 type="button"
                 onClick={openImportModal}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-xl"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Import CSV File</span>
@@ -3144,26 +3166,26 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 return (
                   <div
                     key={list.id}
-                    className="bg-white border border-slate-200 hover:border-violet-300 rounded-2xl p-5 flex flex-col justify-between transition-all space-y-4 shadow-xs"
+                    className="bg-[#111111] border border-[#232323] hover:border-[#9EFF00]/45 rounded-2xl p-5 flex flex-col justify-between transition-all space-y-4 shadow-xs"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="text-base font-bold text-slate-950 font-display truncate">
+                          <h4 className="text-base font-bold text-white font-display truncate">
                             {list.name}
                           </h4>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs font-mono tabular-nums text-slate-500">
+                            <span className="text-xs font-mono tabular-nums text-zinc-400">
                               {contactsInList.length} contacts
                             </span>
-                            <span className="text-slate-300">·</span>
+                            <span className="text-zinc-600">·</span>
                             <span
                               className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                                 savedChannel === 'email'
-                                  ? 'bg-blue-50 text-blue-700'
+                                  ? 'bg-[#9EFF00]/10 text-[#9EFF00]'
                                   : savedChannel === 'linkedin'
-                                    ? 'bg-sky-50 text-sky-700'
-                                    : 'bg-violet-50 text-violet-700'
+                                    ? 'bg-[#1c1c1c] text-[#9EFF00]'
+                                    : 'bg-[#9EFF00]/10 text-[#9EFF00]'
                               }`}
                             >
                               {savedChannel === 'email'
@@ -3179,20 +3201,20 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setCardMenuId(isMenuOpen ? null : list.id)}
-                            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
+                            className="p-1.5 text-zinc-500 hover:text-zinc-100 hover:bg-[#222222] rounded-lg"
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
 
                           {isMenuOpen && (
-                            <div className="absolute right-0 mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-30">
+                            <div className="absolute right-0 mt-1 w-44 bg-[#111111] border border-[#232323] rounded-xl shadow-lg py-1.5 z-30">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setCardMenuId(null);
                                   handleExportOutreachCsv(list);
                                 }}
-                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2"
                               >
                                 <Download className="w-3.5 h-3.5" />
                                 <span>Export CSV</span>
@@ -3207,19 +3229,19 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                                     name: list.name,
                                   });
                                 }}
-                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-zinc-200 hover:bg-[#1a1a1a] flex items-center gap-2"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                                 <span>Rename List</span>
                               </button>
-                              <div className="my-1 border-t border-slate-100" />
+                              <div className="my-1 border-t border-[#1f1f1f]" />
                               <button
                                 type="button"
                                 onClick={() => {
                                   setCardMenuId(null);
                                   void handleDeleteActiveList(list);
                                 }}
-                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-2"
+                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-red-400 hover:bg-red-500/15 flex items-center gap-2"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>Delete List</span>
@@ -3230,37 +3252,37 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       </div>
 
                       {/* Stat Counters */}
-                      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-xs font-mono tabular-nums">
+                      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-[#1f1f1f] text-xs font-mono tabular-nums">
                         <div>
-                          <div className="text-[10px] text-slate-400 uppercase font-sans">Emails</div>
-                          <div className="font-semibold text-slate-700">{withEmailCount}</div>
+                          <div className="text-[10px] text-zinc-500 uppercase font-sans">Emails</div>
+                          <div className="font-semibold text-zinc-200">{withEmailCount}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-slate-400 uppercase font-sans">Drafted</div>
-                          <div className="font-semibold text-violet-700">{draftedCount}</div>
+                          <div className="text-[10px] text-zinc-500 uppercase font-sans">Drafted</div>
+                          <div className="font-semibold text-[#9EFF00]">{draftedCount}</div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-slate-400 uppercase font-sans">Approved</div>
-                          <div className="font-semibold text-emerald-700">{approvedCount}</div>
+                          <div className="text-[10px] text-zinc-500 uppercase font-sans">Approved</div>
+                          <div className="font-semibold text-emerald-400">{approvedCount}</div>
                         </div>
                       </div>
 
                       {/* Progress Bar */}
                       <div className="mt-3">
-                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-[#1a1a1a] rounded-full h-1.5 overflow-hidden">
                           <div
-                            className="bg-emerald-600 h-1.5 rounded-full transition-all"
+                            className="bg-[#9EFF00] h-1.5 rounded-full transition-all"
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
                       </div>
 
                       {/* Master Offer Snippet */}
-                      <div className="mt-3 p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-                        <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
+                      <div className="mt-3 p-2.5 bg-[#151515] rounded-lg border border-[#1f1f1f]">
+                        <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wide">
                           Master Offer Formula
                         </div>
-                        <p className="text-xs text-slate-700 line-clamp-2 mt-0.5 font-mono">
+                        <p className="text-xs text-zinc-200 line-clamp-2 mt-0.5 font-mono">
                           {savedOffer}
                         </p>
                       </div>
@@ -3269,7 +3291,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleOpenListInQueue(list.id)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#9EFF00] bg-[#9EFF00]/10 hover:bg-[#9EFF00]/20 border border-[#9EFF00]/25 rounded-xl transition-colors"
                     >
                       <span>Open in Prospect Queue</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -3285,24 +3307,24 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
       {/* CSV IMPORT MODAL */}
       {importModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="w-full max-w-2xl bg-[#111111] border border-[#232323] rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-950 font-display">
+                <h2 className="text-base font-semibold text-white font-display">
                   Import Outreach List from CSV
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-zinc-400">
                   Upload contacts, set your reachout channel, and customize the master offer template.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"
+                className="p-1.5 rounded-lg hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3314,7 +3336,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 <div className="space-y-4">
                   <label
                     htmlFor="outreach-csv-file-input"
-                    className="block border-2 border-dashed border-slate-300 hover:border-violet-500 rounded-xl p-8 text-center cursor-pointer transition-colors bg-slate-50/50"
+                    className="block border-2 border-dashed border-[#303030] hover:border-[#9EFF00]/70 rounded-xl p-8 text-center cursor-pointer transition-colors bg-[#141414]"
                   >
                     <input
                       id="outreach-csv-file-input"
@@ -3323,11 +3345,11 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                       className="sr-only"
                       onChange={(e) => void handleCsvFilePicked(e.target.files?.[0] ?? null)}
                     />
-                    <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                    <div className="text-sm font-semibold text-slate-900">
+                    <Upload className="w-8 h-8 text-zinc-500 mx-auto mb-2" />
+                    <div className="text-sm font-semibold text-white">
                       Drop your CSV file here, or click to browse
                     </div>
-                    <div className="text-xs text-slate-500 mt-1">
+                    <div className="text-xs text-zinc-400 mt-1">
                       Supports standard B2B contact lists (Company, Name, Email, LinkedIn, Title)
                     </div>
                   </label>
@@ -3336,7 +3358,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     <button
                       type="button"
                       onClick={handleDownloadCsvTemplate}
-                      className="inline-flex items-center gap-1.5 text-xs text-violet-700 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs text-[#9EFF00] hover:underline"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download Sample CSV Template</span>
@@ -3346,9 +3368,9 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
               ) : (
                 /* Step B: Map Columns & Configure List */
                 <div className="space-y-4">
-                  <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl flex items-center justify-between">
-                    <div className="text-xs text-violet-950 font-medium flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-violet-700" />
+                  <div className="p-3 bg-[#9EFF00]/10 border border-[#9EFF00]/25 rounded-xl flex items-center justify-between">
+                    <div className="text-xs text-[#e5ffad] font-medium flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-[#9EFF00]" />
                       <span>
                         {csvFileName} ({mappedCsvLeads.length} valid contacts detected)
                       </span>
@@ -3360,7 +3382,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         setCsvRows([]);
                         setCsvMapping(null);
                       }}
-                      className="text-xs text-violet-700 hover:underline"
+                      className="text-xs text-[#9EFF00] hover:underline"
                     >
                       Change File
                     </button>
@@ -3368,7 +3390,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-zinc-200 mb-1">
                         Outreach List Name *
                       </label>
                       <input
@@ -3377,18 +3399,18 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         value={importListName}
                         onChange={(e) => setImportListName(e.target.value)}
                         placeholder="e.g., Q1 Enterprise Prospects"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                        className="w-full px-3 py-2 text-xs border border-[#303030] rounded-lg"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-zinc-200 mb-1">
                         Default Reachout Channel
                       </label>
                       <select
                         value={importChannel}
                         onChange={(e) => setImportChannel(e.target.value as ReachoutChannel)}
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                        className="w-full px-3 py-2 text-xs border border-[#303030] rounded-lg bg-[#111111]"
                       >
                         <option value="multi">Multi-Channel (Email + LinkedIn)</option>
                         <option value="email">Email Only</option>
@@ -3398,20 +3420,20 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-zinc-200 mb-1">
                       Master Offer Template for this List
                     </label>
                     <textarea
                       rows={2}
                       value={importMasterTemplate}
                       onChange={(e) => setImportMasterTemplate(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg leading-relaxed"
+                      className="w-full px-3 py-1.5 text-xs font-mono bg-[#111111] border border-[#303030] rounded-lg leading-relaxed"
                     />
                   </div>
 
                   {/* Column Mapping Selectors */}
-                  <div className="space-y-2 pt-2 border-t border-slate-100">
-                    <div className="text-xs font-semibold text-slate-800">Verify Column Mapping</div>
+                  <div className="space-y-2 pt-2 border-t border-[#1f1f1f]">
+                    <div className="text-xs font-semibold text-zinc-100">Verify Column Mapping</div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       {(
                         [
@@ -3425,7 +3447,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                         ] as const
                       ).map(([fieldKey, fieldLabel]) => (
                         <div key={fieldKey}>
-                          <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                          <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                             {fieldLabel}
                           </label>
                           <select
@@ -3434,7 +3456,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                               const val = Number(e.target.value);
                               setCsvMapping((prev) => (prev ? { ...prev, [fieldKey]: val } : null));
                             }}
-                            className="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white"
+                            className="w-full px-2.5 py-1 text-xs border border-[#303030] rounded-lg bg-[#111111]"
                           >
                             <option value={-1}>Skip / None</option>
                             {csvHeaders.map((header, idx) => (
@@ -3450,11 +3472,11 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 </div>
               )}
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+              <div className="pt-4 border-t border-[#1f1f1f] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setImportModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-4 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a]"
                 >
                   Cancel
                 </button>
@@ -3462,7 +3484,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   <button
                     type="submit"
                     disabled={importingCsv || mappedCsvLeads.length === 0}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50"
                   >
                     {importingCsv ? (
                       <>
@@ -3486,19 +3508,19 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
       {/* CREATE / RENAME OUTREACH LIST MODAL */}
       {listNameModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">
+          <div className="w-full max-w-sm bg-[#111111] border border-[#232323] rounded-2xl shadow-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#232323] flex items-center justify-between">
+              <h3 className="text-base font-semibold text-white">
                 {listNameModal.mode === 'create' ? 'Create Outreach List' : 'Rename Outreach List'}
               </h3>
               <button
                 type="button"
                 onClick={() => setListNameModal(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 text-slate-500"
+                className="p-1 rounded-lg hover:bg-[#222222] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3506,7 +3528,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
             <form onSubmit={handleSubmitListName} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-zinc-200 mb-1">
                   List Name *
                 </label>
                 <input
@@ -3519,7 +3541,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     setListNameModal((prev) => (prev ? { ...prev, name: e.target.value } : null))
                   }
                   placeholder="e.g., Q1 Agency Prospects"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600"
+                  className="w-full px-3 py-2 text-sm border border-[#303030] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#9EFF00]"
                 />
               </div>
 
@@ -3528,14 +3550,14 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                   type="button"
                   disabled={savingListName}
                   onClick={() => setListNameModal(null)}
-                  className="px-3.5 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
+                  className="px-3.5 py-2 text-xs font-medium text-zinc-200 border border-[#303030] rounded-lg hover:bg-[#1a1a1a]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingListName}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-lg disabled:opacity-50"
                 >
                   {savingListName
                     ? 'Saving...'
@@ -3551,14 +3573,14 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
       {/* SINGLE GMAIL SEND CONFIRMATION MODAL (Mandatory Workspace user confirmation) */}
       {gmailConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#111111] rounded-2xl max-w-lg w-full border border-[#232323] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between bg-[#151515]">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800">
+                <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-300">
                   <Zap className="w-4 h-4" />
                 </span>
-                <h3 className="text-base font-bold text-slate-900 font-display">
+                <h3 className="text-base font-bold text-white font-display">
                   Confirm Gmail Outreach Send
                 </h3>
               </div>
@@ -3566,58 +3588,58 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 type="button"
                 disabled={sendingSingleGmail}
                 onClick={() => setGmailConfirmModal(null)}
-                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+                className="p-1 rounded-lg hover:bg-[#2a2a2a] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#151515] border border-[#232323] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Recipient:</span>
-                  <span className="font-bold text-slate-900">
+                  <span className="text-zinc-400 font-medium">Recipient:</span>
+                  <span className="font-bold text-white">
                     {gmailConfirmModal.lead.contactName} ({gmailConfirmModal.lead.businessEmail})
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Company:</span>
-                  <span className="text-slate-800">{gmailConfirmModal.lead.companyName}</span>
+                  <span className="text-zinc-400 font-medium">Company:</span>
+                  <span className="text-zinc-100">{gmailConfirmModal.lead.companyName}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Sending From:</span>
-                  <span className="font-mono text-emerald-700 font-semibold">{gmailUserEmail}</span>
+                  <span className="text-zinc-400 font-medium">Sending From:</span>
+                  <span className="font-mono text-emerald-400 font-semibold">{gmailUserEmail}</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-500 font-medium mb-1">Subject</label>
-                <div className="p-2.5 rounded-lg bg-slate-100 font-medium text-slate-900 font-mono text-[11px]">
+                <label className="block text-zinc-400 font-medium mb-1">Subject</label>
+                <div className="p-2.5 rounded-lg bg-[#1a1a1a] font-medium text-white font-mono text-[11px]">
                   {gmailConfirmModal.subject}
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-500 font-medium mb-1">Email Body Preview</label>
-                <div className="p-3 rounded-lg bg-slate-100 font-mono text-slate-800 text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap">
+                <label className="block text-zinc-400 font-medium mb-1">Email Body Preview</label>
+                <div className="p-3 rounded-lg bg-[#1a1a1a] font-mono text-zinc-100 text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap">
                   {gmailConfirmModal.body}
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-amber-900 text-[11px]">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-amber-200 text-[11px]">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-amber-300 mt-0.5" />
                 <span>
                   This will dispatch a real email message directly from your authorized Gmail inbox via the official Google Workspace REST API.
                 </span>
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+            <div className="px-6 py-4 bg-[#151515] border-t border-[#232323] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 disabled={sendingSingleGmail}
                 onClick={() => setGmailConfirmModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 rounded-xl"
+                className="px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#2a2a2a] rounded-xl"
               >
                 Cancel
               </button>
@@ -3625,7 +3647,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 type="button"
                 disabled={sendingSingleGmail}
                 onClick={handleSendSingleGmailDirectly}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-black bg-[#9EFF00] hover:bg-[#b4ff38] disabled:opacity-50 rounded-xl shadow-xs"
               >
                 {sendingSingleGmail ? (
                   <>
@@ -3646,79 +3668,79 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
       {/* BATCH AUTOMATION CONFIRMATION MODAL */}
       {automationConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#111111] rounded-2xl max-w-lg w-full border border-[#232323] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between bg-[#151515]">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800">
+                <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-300">
                   <Zap className="w-4 h-4" />
                 </span>
-                <h3 className="text-base font-bold text-slate-900 font-display">
+                <h3 className="text-base font-bold text-white font-display">
                   Launch Automated Outreach Sequence
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setAutomationConfirmModal(null)}
-                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+                className="p-1 rounded-lg hover:bg-[#2a2a2a] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-4 text-xs">
-              <p className="text-slate-600">
+              <p className="text-zinc-400">
                 You are about to launch an automated outreach batch to{' '}
-                <strong className="text-slate-900">
+                <strong className="text-white">
                   {automationConfirmModal.leadsToProcess.length} selected contacts
                 </strong>.
               </p>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 font-medium">
+              <div className="p-4 rounded-xl bg-[#151515] border border-[#232323] space-y-2 font-medium">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Target Channel:</span>
-                  <span className="font-bold text-slate-900 uppercase">
+                  <span className="text-zinc-400">Target Channel:</span>
+                  <span className="font-bold text-white uppercase">
                     {automationConfig.channel}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Pacing Delay:</span>
-                  <span className="font-mono text-slate-800">
+                  <span className="text-zinc-400">Pacing Delay:</span>
+                  <span className="font-mono text-zinc-100">
                     {automationConfig.delaySeconds} seconds between messages
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Sender Inbox:</span>
-                  <span className="font-mono text-emerald-700">
+                  <span className="text-zinc-400">Sender Inbox:</span>
+                  <span className="font-mono text-emerald-400">
                     {gmailAccessToken ? gmailUserEmail : 'Local Simulation / Prepared Mode'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Estimated Duration:</span>
-                  <span className="font-mono text-slate-800">
+                  <span className="text-zinc-400">Estimated Duration:</span>
+                  <span className="font-mono text-zinc-100">
                     ~{Math.ceil((automationConfirmModal.leadsToProcess.length * automationConfig.delaySeconds) / 60)}{' '}
                     minutes
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-900 text-[11px]">
+              <div className="p-3 rounded-xl bg-[#9EFF00]/10 border border-[#9EFF00]/25 text-[#d8ff8a] text-[11px]">
                 Contacts will receive their tailored conversion angle and subject line. You can pause or stop the sequence at any time from the live console.
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+            <div className="px-6 py-4 bg-[#151515] border-t border-[#232323] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setAutomationConfirmModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 rounded-xl"
+                className="px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#2a2a2a] rounded-xl"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmLaunchAutomation}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-black bg-[#9EFF00] hover:bg-[#b4ff38] rounded-xl shadow-xs"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>Confirm &amp; Begin Sequence</span>
@@ -3730,14 +3752,14 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
       {/* TEST EMAIL MODAL */}
       {testEmailModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#111111] rounded-2xl max-w-md w-full border border-[#232323] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-6 py-4 border-b border-[#232323] flex items-center justify-between bg-[#151515]">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-violet-100 text-violet-800">
+                <span className="p-1.5 rounded-lg bg-[#9EFF00]/15 text-[#9EFF00]">
                   <Send className="w-4 h-4" />
                 </span>
-                <h3 className="text-base font-bold text-slate-900 font-display">
+                <h3 className="text-base font-bold text-white font-display">
                   Send Test Outreach Email
                 </h3>
               </div>
@@ -3745,7 +3767,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 type="button"
                 disabled={testEmailModal.sending}
                 onClick={() => setTestEmailModal(null)}
-                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500"
+                className="p-1 rounded-lg hover:bg-[#2a2a2a] text-zinc-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3753,7 +3775,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
 
             <div className="p-6 space-y-3.5 text-xs">
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">
+                <label className="block text-zinc-200 font-semibold mb-1">
                   Recipient Test Email *
                 </label>
                 <input
@@ -3763,41 +3785,41 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                     setTestEmailModal((prev) => (prev ? { ...prev, to: e.target.value } : null))
                   }
                   placeholder="your-email@example.com"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-violet-600"
+                  className="w-full px-3 py-2 border border-[#303030] rounded-xl font-mono text-xs focus:ring-2 focus:ring-[#9EFF00]"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Subject</label>
+                <label className="block text-zinc-200 font-semibold mb-1">Subject</label>
                 <input
                   type="text"
                   value={testEmailModal.subject}
                   onChange={(e) =>
                     setTestEmailModal((prev) => (prev ? { ...prev, subject: e.target.value } : null))
                   }
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"
+                  className="w-full px-3 py-2 border border-[#303030] rounded-xl text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Body Text</label>
+                <label className="block text-zinc-200 font-semibold mb-1">Body Text</label>
                 <textarea
                   rows={4}
                   value={testEmailModal.body}
                   onChange={(e) =>
                     setTestEmailModal((prev) => (prev ? { ...prev, body: e.target.value } : null))
                   }
-                  className="w-full p-3 border border-slate-300 rounded-xl font-mono text-xs leading-relaxed"
+                  className="w-full p-3 border border-[#303030] rounded-xl font-mono text-xs leading-relaxed"
                 />
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+            <div className="px-6 py-4 bg-[#151515] border-t border-[#232323] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 disabled={testEmailModal.sending}
                 onClick={() => setTestEmailModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 rounded-xl"
+                className="px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-[#2a2a2a] rounded-xl"
               >
                 Cancel
               </button>
@@ -3805,7 +3827,7 @@ export const OutreachView: React.FC<OutreachViewProps> = ({
                 type="button"
                 disabled={testEmailModal.sending}
                 onClick={handleSendTestEmail}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-violet-700 hover:bg-violet-800 disabled:opacity-50 rounded-xl shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-black bg-[#9EFF00] hover:bg-[#b4ff38] disabled:opacity-50 rounded-xl shadow-xs"
               >
                 {testEmailModal.sending ? (
                   <>
